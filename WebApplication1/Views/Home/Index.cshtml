@@ -20,6 +20,13 @@
             <span class="role-icon">◉</span>
             <span class="role-name">Klientas</span>
             <span class="role-description">Profilis, rezervacijos, rekomendacijos, skolinimosi istorija ir atsiliepimai.</span>
+            <label for="clientId" class="form-label mb-1">Demonstracinė paskyra</label>
+            <select id="clientId" name="clientId" class="form-select mb-2">
+                @foreach (var client in WebApplication1.Services.LibraryActivityStore.Clients)
+                {
+                    <option value="@client.Id">@client.Name</option>
+                }
+            </select>
             <button type="submit" class="btn btn-dark rounded-pill">Atidaryti kliento profilį <span>→</span></button>
         </form>
         <form asp-action="SelectRole" method="post" class="role-card admin-card">

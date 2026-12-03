@@ -35,11 +35,25 @@
 </section>
 
 <section class="portal-details" aria-label="Lango duomenys">
+    @if (ViewData["ClientStatus"] is ClientStatusViewModel status)
+    {
+        <article><span>Vardas</span><strong>@status.Client.Name</strong></article>
+        <article><span>El. paštas</span><strong>@status.Client.Email</strong></article>
+        <article><span>Profilio būsena</span><strong>@(status.Restriction is null ? "Aktyvus" : "Apribotas")</strong></article>
+    }
     @foreach (var detail in Model.Details)
     {
         <article><span>@detail.Label</span><strong>@detail.Value</strong></article>
     }
 </section>
+
+@if (ViewData["ClientStatus"] is ClientStatusViewModel { Restriction: { } restriction })
+{
+    <div class="alert alert-warning mt-3 text-break" role="status">
+        <strong>Profilis apribotas nuo @restriction.AppliedOn.ToString("yyyy-MM-dd").</strong>
+        @restriction.Reason
+    </div>
+}
 
 @if (Model.Actions.Count > 0)
 {

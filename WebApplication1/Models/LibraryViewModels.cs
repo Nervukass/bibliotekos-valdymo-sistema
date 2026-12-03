@@ -36,7 +36,7 @@ public sealed class PortalPageViewModel
     public IReadOnlyList<PortalActionViewModel> Actions { get; init; } = [];
 }
 
-public sealed class LibraryBook
+public sealed record LibraryBook
 {
     public int Id { get; init; }
     public required string Title { get; init; }
@@ -53,6 +53,7 @@ public sealed class LibraryBook
 
 public sealed class LoanViewModel
 {
+    public int Id { get; init; }
     public required string Reader { get; init; }
     public required string ReaderInitials { get; init; }
     public required string BookTitle { get; init; }

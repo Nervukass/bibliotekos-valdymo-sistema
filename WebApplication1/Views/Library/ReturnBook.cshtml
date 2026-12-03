@@ -1,0 +1,29 @@
+@model IReadOnlyList<LoanOption>
+@{
+    ViewData["Title"] = "Knygos grąžinimas";
+    var selected = ViewData["SelectedLoan"] as int?;
+}
+<a class="back-link" asp-action="Loans">← Grįžti į išdavimus</a>
+<div class="page-heading"><div><h1>Knygos grąžinimas</h1><p class="page-subtitle">Pasirinkite skaitytoją ir grąžinamą egzempliorių.</p></div></div>
+<section class="panel activity-panel">
+    @if (Model.Count == 0)
+    {
+        <p class="mb-0">Šiuo metu nėra aktyvių išdavimų.</p>
+    }
+    else
+    {
+        <form asp-action="ReturnBook" method="post" class="d-grid gap-3">
+            <div>
+                <label for="loanId" class="form-label">Aktyvus išdavimas</label>
+                <select id="loanId" name="loanId" class="form-select" required>
+                    <option value="">Pasirinkite išdavimą</option>
+                    @foreach (var item in Model)
+                    {
+                        <option value="@item.Loan.Id" selected="@(selected == item.Loan.Id)">@item.Client.Name · @item.Book.Title · @item.Loan.InventoryNumber · iki @item.Loan.DueOn.ToString("yyyy-MM-dd")</option>
+                    }
+                </select>
+            </div>
+            <div><button class="btn btn-dark rounded-pill">Patvirtinti grąžinimą</button></div>
+        </form>
+    }
+</section>

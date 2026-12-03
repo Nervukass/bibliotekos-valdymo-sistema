@@ -1,0 +1,26 @@
+@model LibraryBook
+@{
+    ViewData["Title"] = "Knygos atsiliepimas";
+    var review = ViewData["Review"] as BookReview;
+}
+<a class="back-link" asp-action="Book" asp-route-id="@Model.Id" asp-fragment="atsiliepimai">← Grįžti prie atsiliepimų</a>
+<div class="page-heading"><div><h1>@(review is null ? "Rašyti atsiliepimą" : "Redaguoti atsiliepimą")</h1><p class="page-subtitle">@Model.Title · @Model.Author</p></div></div>
+<section class="panel activity-panel">
+    <form asp-action="Review" asp-route-id="@Model.Id" method="post" class="d-grid gap-3">
+        <div>
+            <label for="rating" class="form-label">Įvertinimas</label>
+            <select class="form-select" id="rating" name="rating" required>
+                <option value="">Pasirinkite įvertinimą</option>
+                @for (int rating = 5; rating >= 1; rating--)
+                {
+                    <option value="@rating" selected="@(review?.Rating == rating)">@rating / 5</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="comment" class="form-label">Komentaras</label>
+            <textarea class="form-control" id="comment" name="comment" rows="4" maxlength="1000" required>@review?.Comment</textarea>
+        </div>
+        <div><button class="btn btn-dark rounded-pill">Išsaugoti atsiliepimą</button></div>
+    </form>
+</section>

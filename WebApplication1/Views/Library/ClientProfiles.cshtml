@@ -1,0 +1,32 @@
+@model IReadOnlyList<ClientStatusViewModel>
+@{ ViewData["Title"] = "Klientų profiliai"; }
+<a class="back-link" asp-action="Page" asp-route-id="admin-dashboard">← Grįžti į darbo vietą</a>
+<div class="page-heading"><div><h1>Klientų profiliai</h1><p class="page-subtitle">Apribokite profilio veiksmus arba atšaukite apribojimą.</p></div></div>
+<section class="d-grid gap-3">
+    @foreach (var item in Model)
+    {
+        <article class="panel activity-panel">
+            <div class="panel-header">
+                <div><h2>@item.Client.Name</h2><p>@item.Client.Email</p></div>
+                <span class="badge @(item.Restriction is null ? "text-bg-success" : "text-bg-warning")">@(item.Restriction is null ? "Aktyvus" : "Apribotas")</span>
+            </div>
+            <form asp-action="RestrictClient" method="post">
+                <input type="hidden" name="clientId" value="@item.Client.Id" />
+                <input type="hidden" name="restrict" value="@(item.Restriction is null ? "true" : "false")" />
+                @if (item.Restriction is { } restriction)
+                {
+                    <p class="text-break"><strong>@restriction.AppliedOn.ToString("yyyy-MM-dd")</strong> · @restriction.Reason</p>
+                    <button class="btn btn-sm btn-outline-dark rounded-pill">Atšaukti apribojimą</button>
+                }
+                else
+                {
+                    <div class="mb-2">
+                        <label class="form-label" for="reason-@item.Client.Id">Apribojimo priežastis</label>
+                        <input class="form-control" id="reason-@item.Client.Id" name="reason" maxlength="300" required />
+                    </div>
+                    <button class="btn btn-sm btn-dark rounded-pill">Apriboti profilį</button>
+                }
+            </form>
+        </article>
+    }
+</section>

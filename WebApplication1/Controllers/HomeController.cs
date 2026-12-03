@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using WebApplication1.Models;
+using WebApplication1.Services;
 
 namespace WebApplication1.Controllers;
 
@@ -22,7 +23,7 @@ public class HomeController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult SelectRole(string role)
+    public IActionResult SelectRole(string role, int clientId = 1)
     {
         if (!LibraryRoles.All.Contains(role))
         {
@@ -30,6 +31,14 @@ public class HomeController : Controller
             return RedirectToAction(nameof(Index));
         }
 
+        if (role == LibraryRoles.Client && !LibraryActivityStore.Clients.Any(client => client.Id == clientId))
+        {
+            TempData["RoleMessage"] = "Pasirinkite demonstracinę kliento paskyrą.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        HttpContext.Session.Remove("LibraryClientId");
+        if (role == LibraryRoles.Client) HttpContext.Session.SetInt32("LibraryClientId", clientId);
         HttpContext.Session.SetString(RoleSessionKey, role);
         return role switch
         {
@@ -53,6 +62,7 @@ public class HomeController : Controller
     public IActionResult ConfirmLogout()
     {
         HttpContext.Session.Remove(RoleSessionKey);
+        HttpContext.Session.Remove("LibraryClientId");
         return RedirectToAction(nameof(Index));
     }
 

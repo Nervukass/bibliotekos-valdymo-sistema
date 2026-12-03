@@ -12,3 +12,6 @@
 # Publish output and local secrets
 **/publish/
 appsettings.Local.json
+
+# Local library activity
+**/App_Data/

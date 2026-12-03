@@ -1,0 +1,34 @@
+@model IReadOnlyList<ClientAccount>
+@{
+    ViewData["Title"] = "Baudos priskyrimas";
+    var today = WebApplication1.Services.LibraryActivityStore.Today;
+}
+<a class="back-link" asp-action="Page" asp-route-id="admin-dashboard">← Grįžti į darbo vietą</a>
+<div class="page-heading"><div><h1>Baudos priskyrimas</h1></div></div>
+<section class="panel activity-panel">
+    <form asp-action="AssignFine" method="post" class="d-grid gap-3">
+        <div>
+            <label class="form-label" for="clientId">Klientas</label>
+            <select class="form-select" id="clientId" name="clientId" required>
+                <option value="">Pasirinkite klientą</option>
+                @foreach (var client in Model)
+                {
+                    <option value="@client.Id">@client.Name</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="amount">Suma (EUR)</label>
+            <input class="form-control" id="amount" name="amount" inputmode="decimal" placeholder="2,50" required />
+        </div>
+        <div>
+            <label class="form-label" for="reason">Priežastis</label>
+            <input class="form-control" id="reason" name="reason" maxlength="300" required />
+        </div>
+        <div>
+            <label class="form-label" for="dueOn">Apmokėti iki</label>
+            <input class="form-control" id="dueOn" name="dueOn" type="date" min="@today.ToString("yyyy-MM-dd")" value="@today.AddDays(14).ToString("yyyy-MM-dd")" required />
+        </div>
+        <div><button class="btn btn-dark rounded-pill">Priskirti baudą</button></div>
+    </form>
+</section>

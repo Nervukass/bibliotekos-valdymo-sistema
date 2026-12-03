@@ -1,0 +1,26 @@
+@model IReadOnlyList<LibraryNotification>
+@{ ViewData["Title"] = "Pranešimai"; }
+<a class="back-link" asp-action="Page" asp-route-id="profile">← Grįžti į profilį</a>
+<div class="page-heading"><div><h1>Pranešimai</h1><p class="page-subtitle">Bibliotekos priminimai apie knygų grąžinimą</p></div></div>
+@if (Model.Count == 0)
+{
+    <section class="panel activity-panel"><p class="mb-0">Pranešimų dar nėra.</p></section>
+}
+<section class="d-grid gap-3">
+    @foreach (var item in Model)
+    {
+        <article class="panel activity-panel">
+            <div class="panel-header">
+                <div><h2>@item.Subject</h2><p>@item.SentAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</p></div>
+                <span class="badge @(item.IsRead ? "text-bg-light" : "text-bg-primary")">@(item.IsRead ? "Perskaitytas" : "Naujas")</span>
+            </div>
+            <p class="mb-2">@item.Message</p>
+            @if (!item.IsRead)
+            {
+                <form asp-action="ReadMessage" asp-route-id="@item.Id" method="post">
+                    <button class="btn btn-sm btn-outline-dark rounded-pill">Pažymėti kaip perskaitytą</button>
+                </form>
+            }
+        </article>
+    }
+</section>

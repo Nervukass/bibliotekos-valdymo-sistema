@@ -1,0 +1,33 @@
+@model IReadOnlyList<FineStatusViewModel>
+@{
+    ViewData["Title"] = "Baudų apmokėjimas";
+    var format = System.Globalization.CultureInfo.GetCultureInfo("lt-LT");
+}
+<a class="back-link" asp-action="Page" asp-route-id="profile">← Grįžti į profilį</a>
+<div class="page-heading"><div><h1>Baudų apmokėjimas</h1><p class="page-subtitle">Demonstraciniai apmokėjimai</p></div></div>
+@if (Model.Count == 0)
+{
+    <section class="panel activity-panel"><p class="mb-0">Jūsų profiliui baudų nepriskirta.</p></section>
+}
+<section class="d-grid gap-3">
+    @foreach (var item in Model)
+    {
+        <article class="panel activity-panel">
+            <div class="panel-header">
+                <div><h2>Bauda Nr. @item.Fine.Id</h2><p class="text-break">@item.Fine.Reason</p></div>
+                <strong>@item.Fine.Amount.ToString("C", format)</strong>
+            </div>
+            <p>Skirta @item.Fine.AssignedOn.ToString("yyyy-MM-dd") · Apmokėti iki @item.Fine.DueOn.ToString("yyyy-MM-dd")</p>
+            @if (item.Payment is { } payment)
+            {
+                <p class="mb-0"><strong>Apmokėta</strong> @payment.PaidAt.ToLocalTime().ToString("yyyy-MM-dd") · @payment.Amount.ToString("0.00", format) @payment.Currency · @payment.Method</p>
+            }
+            else
+            {
+                <form asp-action="PayFine" asp-route-id="@item.Fine.Id" method="post">
+                    <button class="btn btn-dark rounded-pill">Apmokėti demonstraciniu režimu</button>
+                </form>
+            }
+        </article>
+    }
+</section>

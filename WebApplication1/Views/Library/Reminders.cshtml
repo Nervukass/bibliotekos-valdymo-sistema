@@ -1,0 +1,55 @@
+@model IReadOnlyList<LoanOption>
+@{
+    ViewData["Title"] = "Priminimai apie grąžinimą";
+    var latest = (IReadOnlyDictionary<int, LibraryNotification>)ViewData["LatestReminders"]!;
+    var emailEnabled = ViewData["EmailEnabled"] is true;
+    var today = WebApplication1.Services.LibraryActivityStore.Today;
+}
+<a class="back-link" asp-action="Page" asp-route-id="admin-dashboard">← Grįžti į darbo vietą</a>
+<div class="page-heading"><div><h1>Priminimai apie grąžinimą</h1><p class="page-subtitle">Priminimas pasirodys kliento paskyroje.@(emailEnabled ? " Įjungtas ir siuntimas el. paštu." : " El. pašto siuntimui reikia SMTP nustatymų.")</p></div></div>
+<section class="panel table-panel">
+    @if (Model.Count == 0)
+    {
+        <p class="p-3 mb-0">Šiuo metu nėra aktyvių išdavimų.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table>
+                <thead><tr><th>Klientas</th><th>Knyga</th><th>Grąžinti iki</th><th>Paskutinis priminimas</th><th>Veiksmas</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var last = latest.GetValueOrDefault(item.Loan.Id);
+                        var sentToday = last is not null && DateOnly.FromDateTime(last.SentAt.LocalDateTime) == today;
+                        <tr>
+                            <td>@item.Client.Name</td>
+                            <td>@item.Book.Title<small>@item.Loan.InventoryNumber</small></td>
+                            <td class="@(item.Loan.DueOn < today ? "text-danger" : "")">@item.Loan.DueOn.ToString("yyyy-MM-dd")</td>
+                            <td>
+                                @if (last is not null)
+                                {
+                                    @last.SentAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                                    <small>@(last.EmailSent ? "Paskyroje ir el. paštu" : "Kliento paskyroje")</small>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
+                            <td>
+                                @if (!sentToday || (emailEnabled && last?.EmailSent == false))
+                                {
+                                    <form asp-action="SendReminder" method="post">
+                                        <input type="hidden" name="loanId" value="@item.Loan.Id" />
+                                        <button class="btn btn-sm btn-outline-dark rounded-pill">@(sentToday ? "Kartoti siuntimą el. paštu" : "Siųsti priminimą")</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

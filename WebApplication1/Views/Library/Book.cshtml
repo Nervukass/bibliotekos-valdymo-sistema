@@ -1,26 +1,70 @@
-@model LibraryBook
+@model BookDetailsViewModel
 @{
-    ViewData["Title"] = Model.Title;
+    var book = Model.Book;
+    ViewData["Title"] = book.Title;
     var isClient = Context.Session.GetString("LibraryRole") == LibraryRoles.Client;
 }
 
 <a class="back-link" asp-action="Catalog">← Grįžti į katalogą</a>
 <section class="book-detail">
-    <div class="book-cover large @Model.CoverClass"><span class="cover-rule"></span><small>@Model.Author</small><strong>@Model.Title</strong><i></i></div>
+    <div class="book-cover large @book.CoverClass"><span class="cover-rule"></span><small>@book.Author</small><strong>@book.Title</strong><i></i></div>
     <div class="book-detail-main">
-        <span class="genre">@Model.Genre</span><h1>@Model.Title</h1><p class="book-author">@Model.Author</p>
-        <div class="detail-meta"><span><small>Leidimo metai</small><strong>@Model.Year</strong></span><span><small>ISBN</small><strong>@Model.Isbn</strong></span><span><small>Lentyna</small><strong>@Model.Shelf</strong></span></div>
-        <p class="description">@Model.Description</p>
-        <div class="detail-actions">
-            @if (Model.AvailableCopies > 0) { <button class="btn btn-dark rounded-pill px-4" data-demo-action="Rezervacija sėkmingai užregistruota.">Rezervuoti knygą</button> }
-            else { <button class="btn btn-outline-dark rounded-pill px-4" data-demo-action="Jūsų prašymas įtrauktas į laukiančiųjų eilę.">Pranešti, kai bus</button> }
-            @if (isClient && Model.Id == 1)
+        <span class="genre">@book.Genre</span><h1>@book.Title</h1><p class="book-author">@book.Author</p>
+        <div class="detail-meta"><span><small>Leidimo metai</small><strong>@book.Year</strong></span><span><small>ISBN</small><strong>@book.Isbn</strong></span><span><small>Lentyna</small><strong>@book.Shelf</strong></span></div>
+        <p class="description">@book.Description</p>
+        <div class="detail-actions flex-wrap">
+            @if (!Model.IsRestricted && Model.AvailableCopies > 0)
             {
-                <a class="btn btn-outline-dark rounded-pill px-4" asp-action="Page" asp-route-id="review-create">Palikti atsiliepimą</a>
+                <button class="btn btn-dark rounded-pill px-4" data-demo-action="Rezervacija sėkmingai užregistruota.">Rezervuoti knygą</button>
             }
-            <a class="btn btn-link text-dark" asp-action="Catalog">Kitos knygos</a>
+            else if (!Model.IsRestricted)
+            {
+                <button class="btn btn-outline-dark rounded-pill px-4" data-demo-action="Jūsų prašymas įtrauktas į laukiančiųjų eilę.">Pranešti, kai bus</button>
+            }
+            <a class="btn btn-link text-dark" href="#atsiliepimai">Peržiūrėti atsiliepimus</a>
         </div>
+        <div class="personal-book-action">
+            @if (isClient && (!Model.IsRestricted || Model.IsSaved))
+            {
+                <form asp-action="SaveBook" asp-route-id="@book.Id" method="post">
+                    <input type="hidden" name="save" value="@(Model.IsSaved ? "false" : "true")" />
+                    <button class="btn bookmark-button rounded-pill px-4"><span class="bookmark-icon" aria-hidden="true"></span>@(Model.IsSaved ? "Pašalinti iš skaitinių" : "Išsaugoti knygą")</button>
+                </form>
+            }
+        </div>
+        @if (Model.IsRestricted)
+        {
+            <p class="mt-3 mb-0">Profilis apribotas. Savo paskyros būseną rasite <a asp-action="Page" asp-route-id="profile">profilyje</a>.</p>
+        }
     </div>
-    <aside class="stock-card"><p>EGZEMPLIORIAI</p><strong>@Model.AvailableCopies <span>/ @Model.TotalCopies</span></strong><div class="stock-bar"><i style="width: @(Model.AvailableCopies * 100 / Model.TotalCopies)%"></i></div><small>@(Model.AvailableCopies > 0 ? "Galima išduoti šiandien" : "Visi egzemplioriai išduoti")</small></aside>
+    <aside class="stock-card">
+        <p>EGZEMPLIORIAI</p>
+        <strong>@Model.AvailableCopies <span>/ @book.TotalCopies</span></strong>
+        <div class="stock-bar"><i style="width: @(Model.AvailableCopies * 100 / book.TotalCopies)%"></i></div>
+        <small>@(Model.AvailableCopies > 0 ? "Galima išduoti šiandien" : "Visi egzemplioriai išduoti")</small>
+    </aside>
 </section>
-<section class="panel reviews-panel"><div class="panel-header"><div><h2>Skaitytojų atsiliepimai</h2><p>Šios knygos įvertinimas</p></div><strong class="rating">★ 4,7 <small>(18)</small></strong></div><div class="review"><div class="avatar">JR</div><div><strong>Justė R.</strong><span class="stars">★★★★★</span><p>Įtraukianti ir ilgai atmintyje išliekanti knyga.</p></div></div></section>
+<section class="panel reviews-panel" id="atsiliepimai">
+    <div class="panel-header">
+        <div><h2>Skaitytojų atsiliepimai</h2><p>Atsiliepimų skaičius · @Model.Reviews.Count</p></div>
+        @if (Model.Reviews.Count > 0)
+        {
+            <strong class="rating">★ @Model.Reviews.Average(review => review.Rating).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("lt-LT")) / 5</strong>
+        }
+        @if (isClient && !Model.IsRestricted)
+        {
+            <a class="btn btn-sm btn-outline-dark rounded-pill" asp-action="Review" asp-route-id="@book.Id">Rašyti atsiliepimą</a>
+        }
+    </div>
+    @if (Model.Reviews.Count == 0)
+    {
+        <p class="mb-0">Ši knyga dar neturi atsiliepimų.</p>
+    }
+    @foreach (var review in Model.Reviews)
+    {
+        <div class="review">
+            <div class="avatar" aria-hidden="true">@review.Author[..1]</div>
+            <div class="text-break"><strong>@review.Author</strong><span class="stars" aria-label="Įvertinimas @review.Rating iš 5">@(new string('★', review.Rating) + new string('☆', 5 - review.Rating))</span><p>@review.Comment</p></div>
+        </div>
+    }
+</section>
