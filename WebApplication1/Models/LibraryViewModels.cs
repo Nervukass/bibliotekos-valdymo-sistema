@@ -81,3 +81,29 @@ public sealed class ReaderViewModel
     public int ActiveLoans { get; init; }
     public required string Status { get; init; }
 }
+
+public sealed class ClientProfileEditViewModel
+{
+    [System.ComponentModel.DataAnnotations.Required(
+        ErrorMessage = "Įveskite vardą.")]
+    [System.ComponentModel.DataAnnotations.StringLength(
+        100,
+        ErrorMessage = "Vardas negali būti ilgesnis nei 100 simbolių.")]
+    public string Name { get; set; } = "";
+
+    [System.ComponentModel.DataAnnotations.Required(
+        ErrorMessage = "Įveskite el. paštą.")]
+    [System.ComponentModel.DataAnnotations.EmailAddress(
+        ErrorMessage = "Įveskite teisingą el. pašto adresą.")]
+    public string Email { get; set; } = "";
+
+    [System.ComponentModel.DataAnnotations.Required(
+        ErrorMessage = "Įveskite telefono numerį.")]
+    [System.ComponentModel.DataAnnotations.StringLength(30)]
+    public string Phone { get; set; } = "";
+
+    [System.ComponentModel.DataAnnotations.StringLength(
+        200,
+        ErrorMessage = "Adresas negali būti ilgesnis nei 200 simbolių.")]
+    public string Address { get; set; } = "";
+}
