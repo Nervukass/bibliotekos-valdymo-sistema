@@ -6,24 +6,38 @@ namespace WebApplication1.Services;
 public sealed class LibraryActivityStore(IWebHostEnvironment environment, IConfiguration configuration)
 {
     private readonly object gate = new();
-    private readonly string path = Path.GetFullPath(
-        configuration["Library:DataPath"] ?? "App_Data/library-activity.json", environment.ContentRootPath);
-    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
-    public static readonly IReadOnlyList<ClientAccount> Clients =
+    private readonly string path = Path.GetFullPath(
+        configuration["Library:DataPath"] ?? "App_Data/library-activity.json",
+        environment.ContentRootPath);
+
+    private readonly string clientsPath = Path.GetFullPath(
+        configuration["Library:ClientsPath"] ?? "App_Data/library-clients.json",
+        environment.ContentRootPath);
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        WriteIndented = true
+    };
+
+    public static readonly List<ClientAccount> Clients =
     [
-        new(1, "Austėja Petrauskaitė", "AP", "austeja@example.test", "+370 600 00000"),
-        new(2, "Ieva Petrauskaitė", "IP", "ieva.petrauskaite@email.lt", "+370 612 12345"),
-        new(3, "Mantas Jankauskas", "MJ", "mantas.jankauskas@email.lt", "+370 614 56789"),
-        new(4, "Gabija Kazlauskė", "GK", "gabija.kazlauske@email.lt", "+370 687 32109"),
-        new(5, "Lukas Vaitkus", "LV", "lukas.vaitkus@email.lt", "+370 699 45678")
+        new(1, "Austėja Petrauskaitė", "AP", "austeja@example.test", "+370 600 00000", "Vilnius"),
+        new(2, "Ieva Petrauskaitė", "IP", "ieva.petrauskaite@email.lt", "+370 612 12345", "Kaunas"),
+        new(3, "Mantas Jankauskas", "MJ", "mantas.jankauskas@email.lt", "+370 614 56789", "Klaipėda"),
+        new(4, "Gabija Kazlauskė", "GK", "gabija.kazlauske@email.lt", "+370 687 32109", "Vilnius"),
+        new(5, "Lukas Vaitkus", "LV", "lukas.vaitkus@email.lt", "+370 699 45678", "Siauliai")
     ];
 
     public static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
 
     public LibraryActivity Read()
     {
-        lock (gate) return Load();
+        lock (gate)
+        {
+            LoadClients();
+            return Load();
+        }
     }
 
     public string? Update(Func<LibraryActivity, string?> change)
@@ -90,4 +104,54 @@ public sealed class LibraryActivityStore(IWebHostEnvironment environment, IConfi
         }
         File.Move(temporaryPath, path, overwrite: true);
     }
+
+    private void LoadClients()
+    {
+        if (!File.Exists(clientsPath))
+            return;
+
+        using var input = File.OpenRead(clientsPath);
+        var clients = JsonSerializer.Deserialize<List<ClientAccount>>(input, JsonOptions);
+
+        if (clients is null)
+            return;
+
+        Clients.Clear();
+        Clients.AddRange(clients);
+    }
+
+    public string? UpdateClientProfile(
+        int clientId,
+        Action<ClientAccount> update)
+    {
+        lock (gate)
+        {
+            LoadClients();
+
+            var client = Clients.SingleOrDefault(item => item.Id == clientId);
+
+            if (client is null)
+                return "Klientas nerastas.";
+
+            update(client);
+            SaveClients();
+
+            return null;
+        }
+    }
+
+    private void SaveClients()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(clientsPath)!);
+
+        var temporaryPath = clientsPath + ".tmp";
+
+        using (var output = File.Create(temporaryPath))
+        {
+            JsonSerializer.Serialize(output, Clients, JsonOptions);
+        }
+
+        File.Move(temporaryPath, clientsPath, overwrite: true);
+    }
 }
+

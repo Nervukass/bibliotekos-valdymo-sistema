@@ -64,7 +64,10 @@ public partial class LibraryController : Controller
             case "assign-fine": return RedirectToAction(nameof(AssignFine));
             case "review-create": return RedirectToAction(nameof(Catalog));
             case "books-overview": return RedirectToAction(nameof(Catalog));
-            case "loan-history": return RedirectToAction(nameof(LoanHistory));
+            case "loan-history":
+                return RedirectToAction(nameof(LoanHistory));
+            case "profile-edit":
+                return RedirectToAction(nameof(EditProfile));
         }
 
         if (id is null || !Pages.TryGetValue(id, out var page)) return NotFound();

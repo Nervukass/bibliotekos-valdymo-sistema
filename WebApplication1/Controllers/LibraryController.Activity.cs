@@ -236,4 +236,67 @@ public partial class LibraryController
         });
         return Result(error, "Apmokėjimas užregistruotas.", nameof(Fines));
     }
+
+    [HttpGet]
+    public IActionResult EditProfile()
+    {
+        var denied = Require(LibraryRoles.Client);
+
+        if (denied is not null)
+            return denied;
+
+        store.Read();
+
+        var clientId = HttpContext.Session.GetInt32("LibraryClientId") ?? 1;
+        var client = LibraryActivityStore.Clients
+            .Single(item => item.Id == clientId);
+
+        return View(new ClientProfileEditViewModel
+        {
+            Name = client.Name,
+            Email = client.Email,
+            Phone = client.Phone,
+            Address = client.Address
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult EditProfile(ClientProfileEditViewModel model)
+    {
+        var denied = Require(LibraryRoles.Client);
+
+        if (denied is not null)
+            return denied;
+
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var clientId = HttpContext.Session.GetInt32("LibraryClientId") ?? 1;
+
+        var name = model.Name.Trim();
+        var email = model.Email.Trim();
+        var phone = model.Phone.Trim();
+        var address = model.Address.Trim();
+
+        var initials = string.Concat(
+            name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .Take(2)
+                .Select(part => char.ToUpperInvariant(part[0])));
+
+        var error = store.UpdateClientProfile(clientId, client =>
+        {
+            client.Name = name;
+            client.Initials = initials;
+            client.Email = email;
+            client.Phone = phone;
+            client.Address = address;
+        });
+
+        return Result(
+            error,
+            "Profilio informacija sėkmingai atnaujinta.",
+            nameof(Page),
+            new { id = "profile" });
+    }
 }

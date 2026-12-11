@@ -1,6 +1,31 @@
 namespace WebApplication1.Models;
 
-public sealed record ClientAccount(int Id, string Name, string Initials, string Email, string Phone);
+public sealed class ClientAccount
+{
+    public ClientAccount(
+        int id,
+        string name,
+        string initials,
+        string email,
+        string phone,
+        string address = "")
+    {
+        Id = id;
+        Name = name;
+        Initials = initials;
+        Email = email;
+        Phone = phone;
+        Address = address;
+    }
+
+    public int Id { get; set; }
+    public string Name { get; set; }
+    public string Initials { get; set; }
+    public string Email { get; set; }
+    public string Phone { get; set; }
+    public string Address { get; set; }
+}
+
 public sealed record BookLoan(int Id, int ClientId, int BookId, string InventoryNumber, DateOnly IssuedOn, DateOnly DueOn)
 {
     public DateOnly? ReturnedOn { get; set; }

@@ -1,0 +1,90 @@
+﻿@model ClientProfileEditViewModel
+
+@{
+    ViewData["Title"] = "Profilio redagavimas";
+}
+
+<div class="portal-breadcrumb">
+    <a asp-action="Page" asp-route-id="profile">
+        ← Grįžti į profilį
+    </a>
+</div>
+
+<section class="portal-hero">
+    <div>
+        <p class="eyebrow">KLIENTO PASKYRA</p>
+        <h1>Profilio redagavimas</h1>
+        <p class="page-subtitle">
+            Pakeiskite savo asmeninę informaciją.
+        </p>
+    </div>
+
+    <span class="portal-role">Klientas</span>
+</section>
+
+<section class="card mt-4 p-4">
+    <form asp-action="EditProfile" method="post">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3">
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label">
+                Vardas
+            </label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name"
+                  class="text-danger">
+            </span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label">
+                El. paštas
+            </label>
+            <input asp-for="Email"
+                   type="email"
+                   class="form-control" />
+            <span asp-validation-for="Email"
+                  class="text-danger">
+            </span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Phone" class="form-label">
+                Telefonas
+            </label>
+            <input asp-for="Phone" class="form-control" />
+            <span asp-validation-for="Phone"
+                  class="text-danger">
+            </span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Address" class="form-label">
+                Adresas
+            </label>
+            <input asp-for="Address" class="form-control" />
+            <span asp-validation-for="Address"
+                  class="text-danger">
+            </span>
+        </div>
+
+        <button type="submit"
+                class="btn btn-dark rounded-pill">
+            Išsaugoti pakeitimus
+        </button>
+
+        <a asp-action="Page"
+           asp-route-id="profile"
+           class="btn btn-outline-secondary rounded-pill">
+            Atšaukti
+        </a>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
