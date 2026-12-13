@@ -2,9 +2,9 @@ namespace WebApplication1.Models;
 
 public static class LibraryRoles
 {
-    public const string Client = "client";
-    public const string Administrator = "administrator";
-    public const string Librarian = "librarian";
+    public const string Client = "Client";
+    public const string Administrator = "Admin";
+    public const string Librarian = "Librarian";
 
     public static readonly string[] All = [Client, Administrator, Librarian];
 

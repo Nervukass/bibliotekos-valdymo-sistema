@@ -1,0 +1,4 @@
+using System.ComponentModel.DataAnnotations;
+namespace WebApplication1.Models;
+public sealed class RegisterViewModel { [Required] public string FirstName {get;set;}=""; [Required] public string LastName {get;set;}=""; [Required,EmailAddress] public string Email {get;set;}=""; [Phone] public string? PhoneNumber {get;set;} public string? Address {get;set;} [Required,DataType(DataType.Password)] public string Password {get;set;}=""; [Required,DataType(DataType.Password),Compare(nameof(Password))] public string ConfirmPassword {get;set;}=""; [Required] public string Role {get;set;}=LibraryRoles.Client; public string? InvitationCode {get;set;} }
+public sealed class LoginViewModel { [Required,EmailAddress] public string Email {get;set;}=""; [Required,DataType(DataType.Password)] public string Password {get;set;}=""; [Required] public string Role {get;set;}=LibraryRoles.Client; public string? ReturnUrl {get;set;} }

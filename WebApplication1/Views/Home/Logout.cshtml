@@ -1,6 +1,6 @@
 @{
     ViewData["Title"] = "Atsijungimas";
-    var role = Context.Session.GetString("LibraryRole");
+    var role = User.IsInRole(LibraryRoles.Administrator) ? LibraryRoles.Administrator : User.IsInRole(LibraryRoles.Librarian) ? LibraryRoles.Librarian : LibraryRoles.Client;
 }
 
 <section class="logout-card" aria-labelledby="logout-title">

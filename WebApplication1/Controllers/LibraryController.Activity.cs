@@ -1,4 +1,4 @@
-using System.Globalization;
+/* Legacy JSON implementation removed.\nusing System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using WebApplication1.Models;
 using WebApplication1.Services;
@@ -300,3 +300,4 @@ public partial class LibraryController
             new { id = "profile" });
     }
 }
+*/

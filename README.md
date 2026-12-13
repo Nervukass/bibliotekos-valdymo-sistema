@@ -1,5 +1,20 @@
 # Bibliotekos valdymo sistema
 
+## PostgreSQL ir Identity
+
+Sistema naudoja PostgreSQL, Entity Framework Core ir ASP.NET Core Identity. Prieš pirmą paleidimą `WebApplication1/appsettings.json` faile arba aplinkos kintamuosiuose nustatykite `ConnectionStrings__DefaultConnection`. Pavyzdys:
+
+```powershell
+$env:ConnectionStrings__DefaultConnection = "Host=localhost;Port=5432;Database=biblioteka;Username=postgres;Password=<slaptazodis>"
+$env:SeedAdmin__Email = "admin@example.test"
+$env:SeedAdmin__Password = "saugus-ilgas-slaptazodis"
+$env:Registration__LibrarianInvitationCode = "pakvietimo-kodas"
+dotnet ef database update --project WebApplication1 --startup-project WebApplication1
+dotnet run --project WebApplication1
+```
+
+Migracijos yra kataloge `WebApplication1/Migrations`. Paleidžiant programą jos vykdomos automatiškai; pradinis administratorius sukuriamas tik tuomet, kai nurodyti abu `SeedAdmin` nustatymai. Viešai galima registruoti tik klientą, o bibliotekininkui būtinas pakvietimo kodas. Administratoriaus registracija viešai neleidžiama.
+
 Bibliotekos valdymo informacinės sistemos prototipas, sukurtas naudojant C#, ASP.NET Core MVC, HTML, CSS, Bootstrap ir JavaScript.
 
 ## Paleidimas

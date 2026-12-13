@@ -1,4 +1,4 @@
-using System.Net;
+/* Legacy JSON implementation removed.\nusing System.Net;
 using System.Net.Mail;
 using Microsoft.AspNetCore.Mvc;
 using WebApplication1.Models;
@@ -112,3 +112,4 @@ public partial class LibraryController
         return Result(error, "Pranešimas pažymėtas kaip perskaitytas.", nameof(Messages));
     }
 }
+*/

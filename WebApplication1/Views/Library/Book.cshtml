@@ -2,7 +2,7 @@
 @{
     var book = Model.Book;
     ViewData["Title"] = book.Title;
-    var isClient = Context.Session.GetString("LibraryRole") == LibraryRoles.Client;
+    var isClient = User.IsInRole(LibraryRoles.Client);
 }
 
 <a class="back-link" asp-action="Catalog">← Grįžti į katalogą</a>

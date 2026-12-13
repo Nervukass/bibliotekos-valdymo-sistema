@@ -1,15 +1,10 @@
-@inject WebApplication1.Services.LibraryActivityStore ActivityStore
 @{
-    var role = Context.Session.GetString("LibraryRole") ?? Context.Request.Cookies["LibraryRole"];
+    var role = User.IsInRole(LibraryRoles.Administrator) ? LibraryRoles.Administrator : User.IsInRole(LibraryRoles.Librarian) ? LibraryRoles.Librarian : User.IsInRole(LibraryRoles.Client) ? LibraryRoles.Client : null;
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var currentPage = ViewContext.RouteData.Values["id"]?.ToString() ?? Context.Request.Query["id"].ToString();
     var roleName = LibraryRoles.DisplayName(role);
     var isGuest = role is null;
-    var clientId = Context.Session.GetInt32("LibraryClientId")
-        ?? (int.TryParse(Context.Request.Cookies["LibraryClientId"], out var cid) ? cid : 1);
-    var unread = role == LibraryRoles.Client
-        ? ActivityStore.Read().Notifications.Count(item => item.ClientId == clientId && !item.IsRead)
-        : 0;
+    var unread = 0;
 }
 <!DOCTYPE html>
 <html lang="lt">

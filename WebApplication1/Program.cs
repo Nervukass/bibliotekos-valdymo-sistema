@@ -1,17 +1,26 @@
-using WebApplication1.Services;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using WebApplication1.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
-builder.Services.AddSingleton<LibraryActivityStore>();
-builder.Services.AddDistributedMemoryCache();
-builder.Services.AddSession(options =>
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Nenurodytas ConnectionStrings:DefaultConnection.");
+builder.Services.AddDbContext<ApplicationDbContext>(o => o.UseNpgsql(connectionString));
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(o =>
 {
-    options.IdleTimeout = TimeSpan.FromHours(4);
-    options.Cookie.HttpOnly = true;
-    options.Cookie.IsEssential = true;
-});
+    o.User.RequireUniqueEmail = true;
+    o.Password.RequiredLength = 1;
+    o.Password.RequireDigit = false;
+    o.Password.RequireLowercase = false;
+    o.Password.RequireUppercase = false;
+    o.Password.RequireNonAlphanumeric = false;
+    o.Password.RequiredUniqueChars = 1;
+})
+    .AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders();
+builder.Services.ConfigureApplicationCookie(o => { o.LoginPath = "/Account/Login"; o.AccessDeniedPath = "/Account/AccessDenied"; });
+builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
@@ -24,9 +33,8 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseSession();
 app.UseRouting();
-
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
@@ -37,4 +45,6 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 
+using (var scope = app.Services.CreateScope())
+    await DbInitializer.InitializeAsync(scope.ServiceProvider, builder.Configuration);
 app.Run();

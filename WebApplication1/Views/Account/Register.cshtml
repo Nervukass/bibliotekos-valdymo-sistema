@@ -1,0 +1,41 @@
+@model WebApplication1.Models.RegisterViewModel
+@{ ViewData["Title"] = "Registracija"; }
+
+<section class="role-chooser">
+    <div class="role-chooser-intro">
+        <h1>Registracija</h1>
+        <p>Sukurkite skaitytojo arba bibliotekininko paskyrą.</p>
+    </div>
+    <form asp-action="Register" method="post" class="role-card client-card">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+        <input asp-for="FirstName" class="form-control" placeholder="Vardas" autocomplete="given-name" />
+        <span asp-validation-for="FirstName" class="text-danger small"></span>
+        <input asp-for="LastName" class="form-control" placeholder="Pavardė" autocomplete="family-name" />
+        <span asp-validation-for="LastName" class="text-danger small"></span>
+        <input asp-for="Email" class="form-control" placeholder="El. paštas" autocomplete="email" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+        <input asp-for="PhoneNumber" class="form-control" placeholder="Telefonas" autocomplete="tel" />
+        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+        <input asp-for="Address" class="form-control" placeholder="Adresas" autocomplete="street-address" />
+        <span asp-validation-for="Address" class="text-danger small"></span>
+        <input asp-for="Password" class="form-control" placeholder="Slaptažodis" autocomplete="new-password" />
+        <span asp-validation-for="Password" class="text-danger small"></span>
+        <input asp-for="ConfirmPassword" class="form-control" placeholder="Pakartokite slaptažodį" autocomplete="new-password" />
+        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+        <select asp-for="Role" class="form-select">
+            <option value="Client">Klientas</option>
+            <option value="Librarian">Bibliotekininkas</option>
+        </select>
+        <span asp-validation-for="Role" class="text-danger small"></span>
+        <input asp-for="InvitationCode" class="form-control" placeholder="Pakvietimo kodas (bibliotekininkui)" />
+        <span asp-validation-for="InvitationCode" class="text-danger small"></span>
+        <div class="d-flex align-items-center gap-3 mt-3">
+            <button type="submit" class="btn btn-dark">Registruotis</button>
+            <a asp-action="Login">Grįžti į prisijungimą</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

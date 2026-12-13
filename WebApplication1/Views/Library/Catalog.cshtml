@@ -1,7 +1,7 @@
 @model IEnumerable<WebApplication1.Models.LibraryBook>
 @{
     ViewData["Title"] = "Katalogas";
-    var role = Context.Session.GetString("LibraryRole") ?? Context.Request.Cookies["LibraryRole"];
+    var role = User.IsInRole(LibraryRoles.Administrator) ? LibraryRoles.Administrator : User.IsInRole(LibraryRoles.Librarian) ? LibraryRoles.Librarian : LibraryRoles.Client;
 }
 
 <div class="page-heading"><div><p class="eyebrow">KNYGŲ KATALOGAS</p><h1>Katalogas</h1><p class="page-subtitle">Peržiūrėkite ir raskite bibliotekos knygas.</p></div>@if (role == LibraryRoles.Librarian){<button class="btn btn-dark rounded-pill px-4" data-demo-action="Naujos knygos forma šiame demonstraciniame projekte nerodoma.">+ Pridėti knygą</button>}</div>
