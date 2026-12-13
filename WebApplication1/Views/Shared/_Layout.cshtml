@@ -1,12 +1,14 @@
 @inject WebApplication1.Services.LibraryActivityStore ActivityStore
 @{
-    var role = Context.Session.GetString("LibraryRole");
+    var role = Context.Session.GetString("LibraryRole") ?? Context.Request.Cookies["LibraryRole"];
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var currentPage = ViewContext.RouteData.Values["id"]?.ToString() ?? Context.Request.Query["id"].ToString();
     var roleName = LibraryRoles.DisplayName(role);
     var isGuest = role is null;
+    var clientId = Context.Session.GetInt32("LibraryClientId")
+        ?? (int.TryParse(Context.Request.Cookies["LibraryClientId"], out var cid) ? cid : 1);
     var unread = role == LibraryRoles.Client
-        ? ActivityStore.Read().Notifications.Count(item => item.ClientId == (Context.Session.GetInt32("LibraryClientId") ?? 1) && !item.IsRead)
+        ? ActivityStore.Read().Notifications.Count(item => item.ClientId == clientId && !item.IsRead)
         : 0;
 }
 <!DOCTYPE html>
@@ -24,7 +26,7 @@
         @if (!isGuest)
         {
             <aside class="sidebar" id="sidebar">
-                <a class="brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">L</span><span>Lentyna</span></a>
+                <span class="brand"><span class="brand-mark">L</span><span>Lentyna</span></span>
                 <p class="sidebar-label">@roleName.ToUpperInvariant() POSISTEMĖ</p>
                 <nav class="side-nav">
                     @if (role == LibraryRoles.Client)
@@ -75,7 +77,7 @@
             <header class="topbar">
                 @if (!isGuest) { <button class="menu-button d-lg-none" type="button" aria-label="Atidaryti meniu" data-sidebar-toggle>☰</button> }
                 <div class="topbar-title"><span class="topbar-dot"></span><span>@(isGuest ? "Bibliotekos informacinė sistema" : roleName)</span></div>
-                <div class="topbar-actions"><span class="today">@DateTime.Today.ToString("yyyy 'm.' MMMM d 'd.'", System.Globalization.CultureInfo.GetCultureInfo("lt-LT"))</span></div>
+                <div class="topbar-actions"><span class="today">BIBLIOTEKOS INFORMACINĖ SISTEMA</span></div>
             </header>
             <main class="content">
                 @if (TempData["ActivitySuccess"] is string success)

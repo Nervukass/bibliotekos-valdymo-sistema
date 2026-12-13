@@ -17,6 +17,14 @@ public partial class LibraryController : Controller
 
     private const string RoleSessionKey = "LibraryRole";
 
+    private string? CurrentRole =>
+        HttpContext.Session.GetString(RoleSessionKey)
+        ?? HttpContext.Request.Cookies["LibraryRole"];
+
+    private int CurrentClientId =>
+        HttpContext.Session.GetInt32("LibraryClientId")
+        ?? (int.TryParse(HttpContext.Request.Cookies["LibraryClientId"], out var id) ? id : 1);
+
     private static readonly IReadOnlyList<LibraryBook> Books =
     [
         new() { Id = 1, Title = "Altorių šešėly", Author = "Vincas Mykolaitis-Putinas", Genre = "Lietuvių klasika", Year = "1933", Isbn = "978-609-01-1234-5", Shelf = "A-12", TotalCopies = 5, CoverClass = "cover-gold", Description = "Psichologinis romanas apie Liudo Vasario vidinius išgyvenimus ir savęs paieškas." },
@@ -135,7 +143,7 @@ public partial class LibraryController : Controller
 
     private IActionResult? Require(params string[] roles)
     {
-        var role = HttpContext.Session.GetString(RoleSessionKey);
+        var role = CurrentRole;
         if (role is not null && roles.Contains(role)) return null;
 
         TempData["RoleMessage"] = "Šis langas nepasiekiamas su pasirinkta role.";

@@ -7,9 +7,9 @@ namespace WebApplication1.Controllers;
 
 public partial class LibraryController
 {
-    private bool IsClient => HttpContext.Session.GetString(RoleSessionKey) == LibraryRoles.Client;
+    private bool IsClient => CurrentRole == LibraryRoles.Client;
     private ClientAccount CurrentClient => LibraryActivityStore.Clients.Single(
-        client => client.Id == (HttpContext.Session.GetInt32("LibraryClientId") ?? 1));
+        client => client.Id == CurrentClientId);
 
     private static LibraryBook? FindBook(int id) => Books.FirstOrDefault(book => book.Id == id);
 
@@ -247,7 +247,7 @@ public partial class LibraryController
 
         store.Read();
 
-        var clientId = HttpContext.Session.GetInt32("LibraryClientId") ?? 1;
+        var clientId = CurrentClientId;
         var client = LibraryActivityStore.Clients
             .Single(item => item.Id == clientId);
 
@@ -272,7 +272,7 @@ public partial class LibraryController
         if (!ModelState.IsValid)
             return View(model);
 
-        var clientId = HttpContext.Session.GetInt32("LibraryClientId") ?? 1;
+        var clientId = CurrentClientId;
 
         var name = model.Name.Trim();
         var email = model.Email.Trim();

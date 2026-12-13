@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using WebApplication1.Models;
 using WebApplication1.Services;
@@ -38,7 +39,14 @@ public class HomeController : Controller
         }
 
         HttpContext.Session.Remove("LibraryClientId");
-        if (role == LibraryRoles.Client) HttpContext.Session.SetInt32("LibraryClientId", clientId);
+        HttpContext.Response.Cookies.Delete("LibraryClientId");
+        var roleCookie = new CookieOptions { HttpOnly = true, IsEssential = true, SameSite = SameSiteMode.Lax };
+        HttpContext.Response.Cookies.Append("LibraryRole", role, roleCookie);
+        if (role == LibraryRoles.Client)
+        {
+            HttpContext.Session.SetInt32("LibraryClientId", clientId);
+            HttpContext.Response.Cookies.Append("LibraryClientId", clientId.ToString(), roleCookie);
+        }
         HttpContext.Session.SetString(RoleSessionKey, role);
         return role switch
         {
@@ -51,7 +59,8 @@ public class HomeController : Controller
     [HttpGet]
     public IActionResult Logout()
     {
-        return HttpContext.Session.GetString(RoleSessionKey) is null
+        var role = HttpContext.Session.GetString(RoleSessionKey) ?? HttpContext.Request.Cookies["LibraryRole"];
+        return role is null
             ? RedirectToAction(nameof(Index))
             : View();
     }
@@ -63,6 +72,8 @@ public class HomeController : Controller
     {
         HttpContext.Session.Remove(RoleSessionKey);
         HttpContext.Session.Remove("LibraryClientId");
+        HttpContext.Response.Cookies.Delete("LibraryRole");
+        HttpContext.Response.Cookies.Delete("LibraryClientId");
         return RedirectToAction(nameof(Index));
     }
 

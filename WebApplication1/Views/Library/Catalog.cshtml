@@ -1,7 +1,10 @@
 @model IEnumerable<WebApplication1.Models.LibraryBook>
-@{ ViewData["Title"] = "Katalogas"; }
+@{
+    ViewData["Title"] = "Katalogas";
+    var role = Context.Session.GetString("LibraryRole") ?? Context.Request.Cookies["LibraryRole"];
+}
 
-<div class="page-heading"><div><p class="eyebrow">KNYGŲ KATALOGAS</p><h1>Katalogas</h1><p class="page-subtitle">Peržiūrėkite ir raskite bibliotekos knygas.</p></div><button class="btn btn-dark rounded-pill px-4" data-demo-action="Naujos knygos forma šiame demonstraciniame projekte nerodoma.">+ Pridėti knygą</button></div>
+<div class="page-heading"><div><p class="eyebrow">KNYGŲ KATALOGAS</p><h1>Katalogas</h1><p class="page-subtitle">Peržiūrėkite ir raskite bibliotekos knygas.</p></div>@if (role == LibraryRoles.Librarian){<button class="btn btn-dark rounded-pill px-4" data-demo-action="Naujos knygos forma šiame demonstraciniame projekte nerodoma.">+ Pridėti knygą</button>}</div>
 <section class="catalog-toolbar"><div class="catalog-search"><span>⌕</span><input data-catalog-search type="search" placeholder="Ieškoti pagal pavadinimą ar autorių..." /></div><select data-catalog-genre aria-label="Filtruoti pagal žanrą"><option value="">Visi žanrai</option><option>Lietuvių klasika</option><option>Distopija</option><option>Grožinė literatūra</option><option>Memuarai</option><option>Istorija</option></select><span class="book-count"><b data-book-count>@Model.Count()</b> knygos</span></section>
 <section class="book-grid">
 @foreach (var book in Model) {
