@@ -1,12 +1,10 @@
-@model IReadOnlyList<LoanOption>
+@model IReadOnlyList<ReminderRowViewModel>
 @{
     ViewData["Title"] = "Priminimai apie grąžinimą";
-    var latest = (IReadOnlyDictionary<int, LibraryNotification>)ViewData["LatestReminders"]!;
-    var emailEnabled = ViewData["EmailEnabled"] is true;
-    var today = WebApplication1.Services.LibraryActivityStore.Today;
+    var today = DateOnly.FromDateTime(DateTime.Now);
 }
 <a class="back-link" asp-action="Page" asp-route-id="admin-dashboard">← Grįžti į darbo vietą</a>
-<div class="page-heading"><div><h1>Priminimai apie grąžinimą</h1><p class="page-subtitle">Priminimas pasirodys kliento paskyroje.@(emailEnabled ? " Įjungtas ir siuntimas el. paštu." : " El. pašto siuntimui reikia SMTP nustatymų.")</p></div></div>
+<div class="page-heading"><div><h1>Priminimai apie grąžinimą</h1><p class="page-subtitle">Priminimą galima siųsti likus savaitei iki grąžinimo termino arba jam praėjus.</p></div></div>
 <section class="panel table-panel">
     @if (Model.Count == 0)
     {
@@ -20,17 +18,16 @@
                 <tbody>
                     @foreach (var item in Model)
                     {
-                        var last = latest.GetValueOrDefault(item.Loan.Id);
-                        var sentToday = last is not null && DateOnly.FromDateTime(last.SentAt.LocalDateTime) == today;
+                        var sentToday = item.LastSentAt?.ToLocalTime().Date == DateTime.Today;
                         <tr>
-                            <td>@item.Client.Name</td>
-                            <td>@item.Book.Title<small>@item.Loan.InventoryNumber</small></td>
-                            <td class="@(item.Loan.DueOn < today ? "text-danger" : "")">@item.Loan.DueOn.ToString("yyyy-MM-dd")</td>
+                            <td>@item.Client</td>
+                            <td>@item.Book<small>@item.InventoryNumber</small></td>
+                            <td class="@(item.DueOn < today ? "text-danger" : "")">@item.DueOn.ToString("yyyy-MM-dd")</td>
                             <td>
-                                @if (last is not null)
+                                @if (item.LastSentAt is { } sentAt)
                                 {
-                                    @last.SentAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
-                                    <small>@(last.EmailSent ? "Paskyroje ir el. paštu" : "Kliento paskyroje")</small>
+                                    @sentAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                                    <small>@(item.LastSentByEmail ? "Paskyroje ir el. paštu" : "Kliento paskyroje")</small>
                                 }
                                 else
                                 {
@@ -38,12 +35,20 @@
                                 }
                             </td>
                             <td>
-                                @if (!sentToday || (emailEnabled && last?.EmailSent == false))
+                                @if (item.DueOn > today.AddDays(7))
+                                {
+                                    <span>Dar anksti</span>
+                                }
+                                else if (!sentToday)
                                 {
                                     <form asp-action="SendReminder" method="post">
-                                        <input type="hidden" name="loanId" value="@item.Loan.Id" />
-                                        <button class="btn btn-sm btn-outline-dark rounded-pill">@(sentToday ? "Kartoti siuntimą el. paštu" : "Siųsti priminimą")</button>
+                                        <input type="hidden" name="loanId" value="@item.LoanId" />
+                                        <button class="btn btn-sm btn-outline-dark rounded-pill">Siųsti priminimą</button>
                                     </form>
+                                }
+                                else
+                                {
+                                    <span>Išsiųsta šiandien</span>
                                 }
                             </td>
                         </tr>

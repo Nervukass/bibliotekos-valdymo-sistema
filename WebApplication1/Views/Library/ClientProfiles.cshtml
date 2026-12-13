@@ -1,28 +1,36 @@
-@model IReadOnlyList<ClientStatusViewModel>
+@model IReadOnlyList<ClientRowViewModel>
 @{ ViewData["Title"] = "Klientų profiliai"; }
 <a class="back-link" asp-action="Page" asp-route-id="admin-dashboard">← Grįžti į darbo vietą</a>
-<div class="page-heading"><div><h1>Klientų profiliai</h1><p class="page-subtitle">Apribokite profilio veiksmus arba atšaukite apribojimą.</p></div></div>
+<div class="page-heading"><div><h1>Klientų profiliai</h1><p class="page-subtitle">Redaguokite klientų duomenis, priskirkite baudas ir apribokite profilius.</p></div></div>
 <section class="d-grid gap-3">
+    @if (Model.Count == 0)
+    {
+        <p class="mb-0">Registruotų klientų nėra.</p>
+    }
     @foreach (var item in Model)
     {
         <article class="panel activity-panel">
             <div class="panel-header">
-                <div><h2>@item.Client.Name</h2><p>@item.Client.Email</p></div>
-                <span class="badge @(item.Restriction is null ? "text-bg-success" : "text-bg-warning")">@(item.Restriction is null ? "Aktyvus" : "Apribotas")</span>
+                <div><h2>@item.Name</h2><p>@item.Email</p></div>
+                <span class="badge @(item.IsRestricted ? "text-bg-warning" : "text-bg-success")">@(item.IsRestricted ? "Apribotas" : "Aktyvus")</span>
+            </div>
+            <p>Neapmokėtos baudos: <strong>@item.UnpaidFines.ToString("0.00") EUR</strong> · Vėluojamos knygos: <strong>@item.OverdueLoans</strong></p>
+            <div class="d-flex gap-2 mb-3">
+                <a class="btn btn-sm btn-outline-dark rounded-pill" asp-action="EditUser" asp-route-id="@item.Id">Redaguoti profilį</a>
+                <a class="btn btn-sm btn-outline-dark rounded-pill" asp-action="AssignFine" asp-route-clientId="@item.Id">Priskirti baudą</a>
             </div>
             <form asp-action="RestrictClient" method="post">
-                <input type="hidden" name="clientId" value="@item.Client.Id" />
-                <input type="hidden" name="restrict" value="@(item.Restriction is null ? "true" : "false")" />
-                @if (item.Restriction is { } restriction)
+                <input type="hidden" name="clientId" value="@item.Id" />
+                <input type="hidden" name="restrict" value="@(item.IsRestricted ? "false" : "true")" />
+                @if (item.IsRestricted)
                 {
-                    <p class="text-break"><strong>@restriction.AppliedOn.ToString("yyyy-MM-dd")</strong> · @restriction.Reason</p>
                     <button class="btn btn-sm btn-outline-dark rounded-pill">Atšaukti apribojimą</button>
                 }
                 else
                 {
                     <div class="mb-2">
-                        <label class="form-label" for="reason-@item.Client.Id">Apribojimo priežastis</label>
-                        <input class="form-control" id="reason-@item.Client.Id" name="reason" maxlength="300" required />
+                        <label class="form-label" for="reason-@item.Id">Apribojimo priežastis</label>
+                        <input class="form-control" id="reason-@item.Id" name="reason" maxlength="300" required />
                     </div>
                     <button class="btn btn-sm btn-dark rounded-pill">Apriboti profilį</button>
                 }

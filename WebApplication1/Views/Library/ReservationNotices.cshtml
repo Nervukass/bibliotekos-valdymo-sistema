@@ -1,0 +1,43 @@
+@model IReadOnlyList<ReservationNoticeRowViewModel>
+@{ ViewData["Title"] = "Pranešimai apie rezervacijas"; }
+<a class="back-link" asp-action="Page" asp-route-id="admin-dashboard">← Grįžti į darbo vietą</a>
+<div class="page-heading"><div><h1>Pranešimai apie rezervacijas</h1><p class="page-subtitle">Praneškite klientui apie jo vietą eilėje arba paruoštą knygą. SMS serveris neprijungtas, todėl pranešimas išsaugomas kliento paskyroje.</p></div></div>
+<section class="panel table-panel">
+    @if (Model.Count == 0)
+    {
+        <p class="p-3 mb-0">Laukiančių rezervacijų nėra.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table>
+                <thead><tr><th>Klientas</th><th>Knyga</th><th>Eilėje</th><th>Laisvi egz.</th><th>Paskutinis pranešimas</th><th>Veiksmas</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Client<small>@item.Phone</small></td>
+                            <td>@item.Book</td>
+                            <td>@item.QueueNumber</td>
+                            <td>@item.FreeCopies</td>
+                            <td>@(item.LastSentAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "—")</td>
+                            <td>
+                                @if (item.LastSentAt?.ToLocalTime().Date != DateTime.Today)
+                                {
+                                    <form asp-action="SendReservationNotice" method="post">
+                                        <input type="hidden" name="reservationId" value="@item.ReservationId" />
+                                        <button class="btn btn-sm btn-outline-dark rounded-pill">Siųsti pranešimą</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span>Išsiųsta šiandien</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

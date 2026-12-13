@@ -1,7 +1,8 @@
-@model IReadOnlyList<ClientAccount>
+@model IReadOnlyList<UserOptionViewModel>
 @{
     ViewData["Title"] = "Baudos priskyrimas";
-    var today = WebApplication1.Services.LibraryActivityStore.Today;
+    var today = DateOnly.FromDateTime(DateTime.Now);
+    var selected = ViewData["SelectedClient"] as string;
 }
 <a class="back-link" asp-action="Page" asp-route-id="admin-dashboard">← Grįžti į darbo vietą</a>
 <div class="page-heading"><div><h1>Baudos priskyrimas</h1></div></div>
@@ -13,7 +14,7 @@
                 <option value="">Pasirinkite klientą</option>
                 @foreach (var client in Model)
                 {
-                    <option value="@client.Id">@client.Name</option>
+                    <option value="@client.Id" selected="@(client.Id == selected)">@client.Name</option>
                 }
             </select>
         </div>

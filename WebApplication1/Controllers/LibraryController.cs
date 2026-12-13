@@ -7,7 +7,7 @@ using WebApplication1.Data;
 using WebApplication1.Models;
 namespace WebApplication1.Controllers;
 [Authorize]
-public class LibraryController(ApplicationDbContext db, UserManager<ApplicationUser> users) : Controller
+public partial class LibraryController(ApplicationDbContext db, UserManager<ApplicationUser> users, IConfiguration configuration) : Controller
 {
  string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
  static LibraryBook Map(Book b)=>new(){Id=b.Id,Title=b.Title,Author=$"{b.Author.FirstName} {b.Author.LastName}",Genre=b.Genre.Name,Year=b.PublishedOn.Year.ToString(),Isbn=b.Isbn??"—",Shelf=b.BookCopies.FirstOrDefault()?.Location??"—",Description=b.Description??"",TotalCopies=b.BookCopies.Count,AvailableCopies=b.BookCopies.Count(c=>c.Availability==CopyAvailability.Available),CoverClass=b.CoverClass??"cover-blue"};
@@ -36,7 +36,17 @@ public class LibraryController(ApplicationDbContext db, UserManager<ApplicationU
    });
   }
   if (User.IsInRole(LibraryRoles.Administrator))
-   return View("PortalPage",new PortalPageViewModel{Id=id??"",Role=LibraryRoles.Administrator,Section="ADMINISTRATORIAUS POSISTEMĖ",Title="Administravimas",Description="Bibliotekos valdymas"});
+   return id switch
+   {
+    null or "admin-dashboard" => View("PortalPage", await AdminDashboard()),
+    "client-profiles" or "restrict-client" => RedirectToAction(nameof(ClientProfiles)),
+    "assign-fine" => RedirectToAction(nameof(AssignFine)),
+    "due-reminder" => RedirectToAction(nameof(Reminders)),
+    "reservation-notice" => RedirectToAction(nameof(ReservationNotices)),
+    "librarian-profiles" => RedirectToAction(nameof(Librarians)),
+    "statistics" => RedirectToAction(nameof(Statistics)),
+    _ => NotFound()
+   };
   return Forbid();
  }
 }

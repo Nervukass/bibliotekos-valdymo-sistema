@@ -19,7 +19,7 @@
     {
         <a asp-action="Dashboard">← Grįžti į bibliotekininko darbo vietą</a>
     }
-    else
+    else if (Model.Role == LibraryRoles.Client)
     {
         <a asp-controller="Home" asp-action="Index">← Grįžti į rolės pasirinkimą</a>
     }

@@ -1,0 +1,29 @@
+@model IReadOnlyList<LibrarianRowViewModel>
+@{ ViewData["Title"] = "Bibliotekininkų profiliai"; }
+<a class="back-link" asp-action="Page" asp-route-id="admin-dashboard">← Grįžti į darbo vietą</a>
+<div class="page-heading"><div><h1>Bibliotekininkų profiliai</h1><p class="page-subtitle">Redaguokite darbuotojų paskyrų duomenis.</p></div></div>
+<section class="panel table-panel">
+    @if (Model.Count == 0)
+    {
+        <p class="p-3 mb-0">Registruotų bibliotekininkų nėra.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table>
+                <thead><tr><th>Vardas</th><th>El. paštas</th><th>Telefonas</th><th>Veiksmas</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Name</td>
+                            <td>@item.Email</td>
+                            <td>@(item.Phone ?? "—")</td>
+                            <td><a class="btn btn-sm btn-outline-dark rounded-pill" asp-action="EditUser" asp-route-id="@item.Id">Redaguoti</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

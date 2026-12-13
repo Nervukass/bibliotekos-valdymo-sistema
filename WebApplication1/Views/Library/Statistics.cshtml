@@ -1,0 +1,51 @@
+@model StatisticsViewModel
+@{
+    ViewData["Title"] = "Bibliotekos statistika";
+    var from = Model.From.ToString("yyyy-MM-dd");
+    var to = Model.To.ToString("yyyy-MM-dd");
+}
+<a class="back-link" asp-action="Page" asp-route-id="admin-dashboard">← Grįžti į darbo vietą</a>
+<div class="page-heading"><div><h1>Bibliotekos statistika</h1><p class="page-subtitle">Pasirinkite laikotarpį ir sudarykite ataskaitą.</p></div></div>
+<section class="panel activity-panel mb-3">
+    <form asp-action="Statistics" method="get" class="d-flex flex-wrap gap-3 align-items-end">
+        <div><label class="form-label" for="from">Nuo</label><input class="form-control" id="from" name="from" type="date" value="@from" required /></div>
+        <div><label class="form-label" for="to">Iki</label><input class="form-control" id="to" name="to" type="date" value="@to" required /></div>
+        <div><button class="btn btn-dark rounded-pill">Rodyti</button></div>
+    </form>
+</section>
+<section class="portal-details" aria-label="Statistikos duomenys">
+    @foreach (var figure in Model.Figures)
+    {
+        <article><span>@figure.Label</span><strong>@figure.Value</strong></article>
+    }
+</section>
+<section class="panel activity-panel mt-3">
+    <form asp-action="SaveReport" method="post" class="d-grid gap-3">
+        <input type="hidden" name="from" value="@from" />
+        <input type="hidden" name="to" value="@to" />
+        <div><label class="form-label" for="title">Ataskaitos pavadinimas</label><input class="form-control" id="title" name="title" maxlength="200" value="Statistika @from – @to" required /></div>
+        <div><label class="form-label" for="conclusions">Išvados</label><textarea class="form-control" id="conclusions" name="conclusions" rows="3" maxlength="2000"></textarea></div>
+        <div><button class="btn btn-dark rounded-pill">Išsaugoti ataskaitą</button></div>
+    </form>
+</section>
+@if (Model.Reports.Count > 0)
+{
+    <section class="panel table-panel mt-3">
+        <div class="table-responsive">
+            <table>
+                <thead><tr><th>Ataskaita</th><th>Laikotarpis</th><th>Sudaryta</th><th>Veiksmas</th></tr></thead>
+                <tbody>
+                    @foreach (var report in Model.Reports)
+                    {
+                        <tr>
+                            <td>@report.Title</td>
+                            <td>@report.PeriodStart.ToString("yyyy-MM-dd") – @report.PeriodEnd.ToString("yyyy-MM-dd")</td>
+                            <td>@report.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                            <td><a class="btn btn-sm btn-outline-dark rounded-pill" asp-action="DownloadReport" asp-route-id="@report.Id">Atsisiųsti</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}

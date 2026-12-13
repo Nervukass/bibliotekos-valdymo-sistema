@@ -43,10 +43,10 @@
                     else if (role == LibraryRoles.Administrator)
                     {
                         <a class="@(currentPage == "admin-dashboard" ? "active" : "")" asp-controller="Library" asp-action="Page" asp-route-id="admin-dashboard"><span class="nav-icon">▦</span> Darbo vieta</a>
-                        <a class="@(action == "ClientProfiles" ? "active" : "")" asp-controller="Library" asp-action="ClientProfiles"><span class="nav-icon">◉</span> Klientų profiliai</a>
+                        <a class="@(action is "ClientProfiles" or "EditUser" ? "active" : "")" asp-controller="Library" asp-action="ClientProfiles"><span class="nav-icon">◉</span> Klientų profiliai</a>
                         <a class="@(action == "Reminders" ? "active" : "")" asp-controller="Library" asp-action="Reminders"><span class="nav-icon">✉</span> Grąžinimo priminimai</a>
-                        <a class="@(currentPage == "librarian-profiles" ? "active" : "")" asp-controller="Library" asp-action="Page" asp-route-id="librarian-profiles"><span class="nav-icon">◉</span> Bibliotekininkai</a>
-                        <a class="@(currentPage == "statistics" ? "active" : "")" asp-controller="Library" asp-action="Page" asp-route-id="statistics"><span class="nav-icon">▥</span> Statistika</a>
+                        <a class="@(action == "Librarians" ? "active" : "")" asp-controller="Library" asp-action="Librarians"><span class="nav-icon">◉</span> Bibliotekininkai</a>
+                        <a class="@(action == "Statistics" ? "active" : "")" asp-controller="Library" asp-action="Statistics"><span class="nav-icon">▥</span> Statistika</a>
                     }
                     else
                     {

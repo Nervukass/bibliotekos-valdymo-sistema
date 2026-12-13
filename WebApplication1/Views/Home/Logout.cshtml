@@ -7,9 +7,9 @@
     <span class="logout-icon">⇥</span>
     <p class="eyebrow">PASKYROS SESIJA</p>
     <h1 id="logout-title">Ar tikrai norite atsijungti?</h1>
-    <p>Paspaudus „Atsijungti“ būsite grąžinti į pradinį rolės pasirinkimo langą.</p>
+    <p>Paspaudus „Atsijungti“ būsite grąžinti į prisijungimo langą.</p>
     <div class="logout-actions">
-        <form asp-action="Logout" method="post">
+        <form asp-controller="Account" asp-action="Logout" method="post">
             @Html.AntiForgeryToken()
             <button class="btn btn-dark rounded-pill px-4" type="submit">Atsijungti</button>
         </form>

@@ -1,0 +1,17 @@
+@model EditUserViewModel
+@{ ViewData["Title"] = Model.IsLibrarian ? "Bibliotekininko profilio redagavimas" : "Kliento profilio redagavimas"; }
+<a class="back-link" asp-action="@(Model.IsLibrarian ? "Librarians" : "ClientProfiles")">← Grįžti į sąrašą</a>
+<div class="page-heading"><div><h1>@ViewData["Title"]</h1></div></div>
+<section class="panel activity-panel">
+    <form asp-action="EditUser" method="post" class="d-grid gap-3">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <div><label class="form-label" asp-for="FirstName">Vardas</label><input class="form-control" asp-for="FirstName" /></div>
+        <div><label class="form-label" asp-for="LastName">Pavardė</label><input class="form-control" asp-for="LastName" /></div>
+        <div><label class="form-label" asp-for="Email">El. paštas (prisijungimo vardas)</label><input class="form-control" asp-for="Email" /></div>
+        <div><label class="form-label" asp-for="PhoneNumber">Telefonas</label><input class="form-control" asp-for="PhoneNumber" /></div>
+        <div><label class="form-label" asp-for="Gender">Lytis</label><input class="form-control" asp-for="Gender" /></div>
+        <div><label class="form-label" asp-for="Address">Adresas</label><input class="form-control" asp-for="Address" /></div>
+        <div><button class="btn btn-dark rounded-pill">Išsaugoti</button></div>
+    </form>
+</section>
