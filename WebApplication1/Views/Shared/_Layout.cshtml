@@ -1,6 +1,8 @@
 @{
     var role = User.IsInRole(LibraryRoles.Administrator) ? LibraryRoles.Administrator : User.IsInRole(LibraryRoles.Librarian) ? LibraryRoles.Librarian : User.IsInRole(LibraryRoles.Client) ? LibraryRoles.Client : null;
     var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var isOwnProfile = controller == "Account" && (action == "Profile" || action == "ChangePassword");
     var currentPage = ViewContext.RouteData.Values["id"]?.ToString() ?? Context.Request.Query["id"].ToString();
     var roleName = LibraryRoles.DisplayName(role);
     var isGuest = role is null;
@@ -14,6 +16,7 @@
     <title>@ViewData["Title"] | Lentyna</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/genres.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
 </head>
 <body>
@@ -26,7 +29,7 @@
                 <nav class="side-nav">
                     @if (role == LibraryRoles.Client)
                     {
-                        <a class="@(currentPage == "profile" ? "active" : "")" asp-controller="Library" asp-action="Page" asp-route-id="profile"><span class="nav-icon">◉</span> Mano profilis</a>
+                        <a class="@(isOwnProfile ? "active" : "")" asp-controller="Account" asp-action="Profile"><span class="nav-icon">◉</span> Mano profilis</a>
                         <a class="@(action is "Catalog" or "Book" ? "active" : "")" asp-controller="Library" asp-action="Catalog"><span class="nav-icon">▤</span> Knygų peržiūra</a>
                         <a class="@(action == "SavedBooks" ? "active" : "")" asp-controller="Library" asp-action="SavedBooks"><span class="nav-icon">★</span> Asmeniniai skaitiniai</a>
                         <a class="@(action == "Messages" ? "active" : "")" asp-controller="Library" asp-action="Messages"><span class="nav-icon">✉</span> Pranešimai
@@ -43,6 +46,7 @@
                     else if (role == LibraryRoles.Administrator)
                     {
                         <a class="@(currentPage == "admin-dashboard" ? "active" : "")" asp-controller="Library" asp-action="Page" asp-route-id="admin-dashboard"><span class="nav-icon">▦</span> Darbo vieta</a>
+                        <a class="@(isOwnProfile ? "active" : "")" asp-controller="Account" asp-action="Profile"><span class="nav-icon">◉</span> Mano profilis</a>
                         <a class="@(action is "ClientProfiles" or "EditUser" ? "active" : "")" asp-controller="Library" asp-action="ClientProfiles"><span class="nav-icon">◉</span> Klientų profiliai</a>
                         <a class="@(action == "Reminders" ? "active" : "")" asp-controller="Library" asp-action="Reminders"><span class="nav-icon">✉</span> Grąžinimo priminimai</a>
                         <a class="@(action == "Librarians" ? "active" : "")" asp-controller="Library" asp-action="Librarians"><span class="nav-icon">◉</span> Bibliotekininkai</a>
@@ -51,7 +55,8 @@
                     else
                     {
                         <a class="@(action == "Dashboard" ? "active" : "")" asp-controller="Library" asp-action="Dashboard"><span class="nav-icon">▦</span> Suvestinė</a>
-                        <a class="@(currentPage == "issue-book" ? "active" : "")" asp-controller="Library" asp-action="Page" asp-route-id="issue-book"><span class="nav-icon">→</span> Išduoti knygą</a>
+                        <a class="@(isOwnProfile ? "active" : "")" asp-controller="Account" asp-action="Profile"><span class="nav-icon">◉</span> Mano profilis</a>
+                        <a class="@(action == "IssueBook" || action == "ConfirmIssue" || action == "CreateIssue" ? "active" : "")" asp-controller="Library" asp-action="IssueBook"><span class="nav-icon">→</span> Išduoti knygą</a>
                         <a class="@(currentPage == "renew-book" ? "active" : "")" asp-controller="Library" asp-action="Page" asp-route-id="renew-book"><span class="nav-icon">↺</span> Atnaujinti knygą</a>
                         <a class="@(action is "Catalog" or "Book" ? "active" : "")" asp-controller="Library" asp-action="Catalog"><span class="nav-icon">▤</span> Katalogas</a>
                         <a class="@(currentPage == "add-book" ? "active" : "")" asp-controller="Library" asp-action="Page" asp-route-id="add-book"><span class="nav-icon">+</span> Pridėti knygą</a>

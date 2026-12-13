@@ -58,8 +58,42 @@ public sealed class LoanViewModel
     public required string ReaderInitials { get; init; }
     public required string BookTitle { get; init; }
     public required string Author { get; init; }
+    public string InventoryNumber { get; init; } = "";
     public required string DueDate { get; init; }
     public required string Status { get; init; }
+}
+
+public sealed record IssueClientOption(string Id, string Name, string Email);
+
+public sealed record IssueBookCopyOption(int Id, string Title, string Author, string InventoryNumber);
+
+public sealed class IssueBookViewModel
+{
+    [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Pasirinkite klientą.")]
+    public string ClientId { get; set; } = "";
+
+    [System.ComponentModel.DataAnnotations.Range(1, int.MaxValue, ErrorMessage = "Pasirinkite knygos egzempliorių.")]
+    public int BookCopyId { get; set; }
+
+    [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Nurodykite grąžinimo terminą.")]
+    public DateOnly? DueOn { get; set; }
+
+    public DateOnly IssuedOn { get; set; }
+    public IReadOnlyList<IssueClientOption> Clients { get; set; } = [];
+    public IReadOnlyList<IssueBookCopyOption> BookCopies { get; set; } = [];
+}
+
+public sealed class IssueConfirmationViewModel
+{
+    public required string ClientId { get; init; }
+    public required string ClientName { get; init; }
+    public required string ClientEmail { get; init; }
+    public int BookCopyId { get; init; }
+    public required string BookTitle { get; init; }
+    public required string Author { get; init; }
+    public required string InventoryNumber { get; init; }
+    public DateOnly IssuedOn { get; init; }
+    public DateOnly DueOn { get; init; }
 }
 
 public sealed class ReservationViewModel

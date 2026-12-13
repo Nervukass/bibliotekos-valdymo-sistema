@@ -1,4 +1,4 @@
-@model IReadOnlyList<LoanOption>
+@model IReadOnlyList<LoanViewModel>
 @{
     ViewData["Title"] = "Knygos grąžinimas";
     var selected = ViewData["SelectedLoan"] as int?;
@@ -12,14 +12,14 @@
     }
     else
     {
-        <form asp-action="ReturnBook" method="post" class="d-grid gap-3">
+        <form asp-action="ConfirmReturn" method="post" class="d-grid gap-3">
             <div>
                 <label for="loanId" class="form-label">Aktyvus išdavimas</label>
                 <select id="loanId" name="loanId" class="form-select" required>
                     <option value="">Pasirinkite išdavimą</option>
                     @foreach (var item in Model)
                     {
-                        <option value="@item.Loan.Id" selected="@(selected == item.Loan.Id)">@item.Client.Name · @item.Book.Title · @item.Loan.InventoryNumber · iki @item.Loan.DueOn.ToString("yyyy-MM-dd")</option>
+                        <option value="@item.Id" selected="@(selected == item.Id)">@item.Reader · @item.BookTitle · @item.InventoryNumber · iki @item.DueDate</option>
                     }
                 </select>
             </div>

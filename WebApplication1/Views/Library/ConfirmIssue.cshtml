@@ -1,0 +1,30 @@
+@model IssueConfirmationViewModel
+@{
+    ViewData["Title"] = "Patvirtinti knygos išdavimą";
+}
+
+<a class="back-link" asp-action="IssueBook">← Grįžti į išdavimo formą</a>
+<div class="page-heading">
+    <div><p class="eyebrow">PATVIRTINIMAS</p><h1>Patvirtinti knygos išdavimą</h1><p class="page-subtitle">Patikrinkite duomenis prieš išsaugant išdavimą.</p></div>
+</div>
+
+<section class="panel issue-panel">
+    <dl class="issue-summary">
+        <div><dt>Klientas</dt><dd>@Model.ClientName</dd></div>
+        <div><dt>El. paštas</dt><dd>@Model.ClientEmail</dd></div>
+        <div><dt>Knyga</dt><dd>@Model.BookTitle</dd></div>
+        <div><dt>Autorius</dt><dd>@Model.Author</dd></div>
+        <div><dt>Inventoriaus numeris</dt><dd>@Model.InventoryNumber</dd></div>
+        <div><dt>Išdavimo data</dt><dd>@Model.IssuedOn.ToString("yyyy-MM-dd")</dd></div>
+        <div><dt>Grąžinimo terminas</dt><dd>@Model.DueOn.ToString("yyyy-MM-dd")</dd></div>
+    </dl>
+
+    <form asp-action="CreateIssue" method="post" class="issue-actions">
+        <input asp-for="ClientId" type="hidden" />
+        <input asp-for="BookCopyId" type="hidden" />
+        <input asp-for="IssuedOn" type="hidden" />
+        <input asp-for="DueOn" type="hidden" />
+        <button type="submit" class="btn btn-dark rounded-pill px-4">Patvirtinti ir išduoti</button>
+        <a asp-action="IssueBook" class="btn btn-outline-secondary rounded-pill px-4">Atšaukti</a>
+    </form>
+</section>

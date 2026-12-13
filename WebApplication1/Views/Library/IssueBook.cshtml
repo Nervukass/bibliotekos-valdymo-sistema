@@ -1,0 +1,84 @@
+@model IssueBookViewModel
+@{
+    ViewData["Title"] = "Knygos išdavimas";
+}
+
+<a class="back-link" asp-action="Dashboard">← Grįžti į bibliotekininko darbo vietą</a>
+<div class="page-heading">
+    <div><p class="eyebrow">KNYGŲ IŠDAVIMAI</p><h1>Išduoti knygą</h1><p class="page-subtitle">Pasirinkite klientą ir laisvą fizinį egzempliorių.</p></div>
+</div>
+
+<section class="panel issue-panel">
+    <form asp-action="ConfirmIssue" method="post" class="issue-form">
+        <div asp-validation-summary="ModelOnly" class="alert alert-warning" role="alert"></div>
+
+        <div class="issue-grid">
+            <div>
+                <label asp-for="ClientId" class="form-label">Klientas</label>
+                <input id="clientFilter" type="search" class="form-control mb-2" placeholder="Ieškoti pagal vardą, pavardę ar el. paštą..." autocomplete="off" />
+                <select asp-for="ClientId" class="form-select" required data-filter-source="clientFilter">
+                    <option value="">Pasirinkite klientą</option>
+                    @foreach (var client in Model.Clients)
+                    {
+                        <option value="@client.Id" data-search="@($"{client.Name} {client.Email}".ToLowerInvariant())">@client.Name · @client.Email</option>
+                    }
+                </select>
+                <span asp-validation-for="ClientId" class="text-danger small"></span>
+                @if (Model.Clients.Count == 0)
+                {
+                    <small class="text-muted">Nėra aktyvių klientų, kuriems būtų galima išduoti knygą.</small>
+                }
+            </div>
+
+            <div>
+                <label asp-for="BookCopyId" class="form-label">Knygos egzempliorius</label>
+                <input id="copyFilter" type="search" class="form-control mb-2" placeholder="Ieškoti pagal pavadinimą, autorių ar inventoriaus numerį..." autocomplete="off" />
+                <select asp-for="BookCopyId" class="form-select" required data-filter-source="copyFilter">
+                    <option value="">Pasirinkite laisvą egzempliorių</option>
+                    @foreach (var copy in Model.BookCopies)
+                    {
+                        <option value="@copy.Id" data-search="@($"{copy.Title} {copy.Author} {copy.InventoryNumber}".ToLowerInvariant())">@copy.Title · @copy.Author · @copy.InventoryNumber</option>
+                    }
+                </select>
+                <span asp-validation-for="BookCopyId" class="text-danger small"></span>
+                @if (Model.BookCopies.Count == 0)
+                {
+                    <small class="text-muted">Šiuo metu nėra laisvų išdavimui tinkamų egzempliorių.</small>
+                }
+            </div>
+        </div>
+
+        <div class="issue-grid issue-dates">
+            <div>
+                <label asp-for="IssuedOn" class="form-label">Išdavimo data</label>
+                <input asp-for="IssuedOn" class="form-control" type="date" readonly />
+            </div>
+            <div>
+                <label asp-for="DueOn" class="form-label">Grąžinimo terminas</label>
+                <input asp-for="DueOn" class="form-control" type="date" min="@Model.IssuedOn.AddDays(1).ToString("yyyy-MM-dd")" required />
+                <span asp-validation-for="DueOn" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="issue-actions">
+            <button type="submit" class="btn btn-dark rounded-pill px-4">Patvirtinti išdavimą</button>
+            <a asp-action="Dashboard" class="btn btn-outline-secondary rounded-pill px-4">Atšaukti</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll("[data-filter-source]").forEach(function (select) {
+            var filter = document.getElementById(select.dataset.filterSource);
+            var options = Array.from(select.options);
+            filter.addEventListener("input", function () {
+                var query = filter.value.trim().toLowerCase();
+                options.forEach(function (option) {
+                    option.hidden = option.value !== "" && !option.dataset.search.includes(query);
+                });
+            });
+        });
+    </script>
+}

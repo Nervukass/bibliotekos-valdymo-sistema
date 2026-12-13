@@ -568,7 +568,9 @@ namespace WebApplication1.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BookCopyId");
+                    b.HasIndex("BookCopyId")
+                        .IsUnique()
+                        .HasFilter("\"ReturnedOn\" IS NULL");
 
                     b.HasIndex("ClientId");
 

@@ -122,32 +122,6 @@ public partial class LibraryController
         return View(LoanOptions(store.Read().Loans.Where(item => item.ClientId == CurrentClient.Id)).ToList());
     }
 
-    [HttpGet]
-    public IActionResult ReturnBook(int? id)
-    {
-        var denied = Require(LibraryRoles.Librarian);
-        if (denied is not null) return denied;
-
-        ViewData["SelectedLoan"] = id;
-        return View(LoanOptions(store.Read().Loans.Where(item => item.ReturnedOn is null)).ToList());
-    }
-
-    [HttpPost, ActionName(nameof(ReturnBook)), ValidateAntiForgeryToken]
-    public IActionResult ConfirmReturn(int loanId)
-    {
-        var denied = Require(LibraryRoles.Librarian);
-        if (denied is not null) return denied;
-
-        var error = store.Update(data =>
-        {
-            var loan = data.Loans.SingleOrDefault(item => item.Id == loanId && item.ReturnedOn is null);
-            if (loan is null) return "Pasirinkite aktyvų išdavimą.";
-            loan.ReturnedOn = LibraryActivityStore.Today;
-            return null;
-        });
-        return Result(error, "Knyga grąžinta. Egzempliorius dabar laisvas.", nameof(ReturnBook));
-    }
-
     public IActionResult ClientProfiles()
     {
         var denied = Require(LibraryRoles.Administrator);

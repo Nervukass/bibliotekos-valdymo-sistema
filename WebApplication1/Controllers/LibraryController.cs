@@ -20,7 +20,13 @@ public partial class LibraryController(ApplicationDbContext db, UserManager<Appl
  [Authorize(Roles=LibraryRoles.Client),HttpGet] public async Task<IActionResult> Review(int id)=>View((await Books()).Single(x=>x.Id==id));
  [Authorize(Roles=LibraryRoles.Client),HttpPost,ValidateAntiForgeryToken] public async Task<IActionResult> Review(int id,int rating,string? comment){if(rating is<1 or>5||string.IsNullOrWhiteSpace(comment))return RedirectToAction(nameof(Review),new{id});var e=await db.BookReviews.SingleOrDefaultAsync(x=>x.ClientId==UserId&&x.BookId==id);if(e is null)db.Add(new BookReviewEntity{ClientId=UserId,BookId=id,Rating=rating,Comment=comment.Trim(),CreatedAt=DateTimeOffset.UtcNow});else{e.Rating=rating;e.Comment=comment.Trim();}await db.SaveChangesAsync();return RedirectToAction(nameof(Book),new{id});}
  [Authorize(Roles=LibraryRoles.Librarian)] public async Task<IActionResult> Dashboard(){ViewBag.TotalBooks=await db.BookCopies.CountAsync();ViewBag.ActiveLoans=await db.Loans.CountAsync(x=>x.ReturnedOn==null);ViewBag.Reservations=await db.Reservations.CountAsync(x=>x.Status==ReservationStatus.Waiting);ViewBag.OverdueLoans=0;ViewBag.RecentLoans=Array.Empty<LoanViewModel>();ViewBag.WaitingReservations=Array.Empty<ReservationViewModel>();return View();}
- [Authorize(Roles=LibraryRoles.Librarian)] public async Task<IActionResult> Loans()=>View(Array.Empty<LoanViewModel>());
+ [Authorize(Roles=LibraryRoles.Librarian)] public async Task<IActionResult> Loans()
+ {
+  var today=DateOnly.FromDateTime(DateTime.Now);
+  var loans=await db.Loans.Include(x=>x.Client).Include(x=>x.BookCopy).ThenInclude(x=>x.Book).ThenInclude(x=>x.Author).Where(x=>x.ReturnedOn==null).OrderBy(x=>x.DueOn).ToListAsync();
+  return View(loans.Select(x=>new LoanViewModel{Id=x.Id,Reader=x.Client.DisplayName,ReaderInitials=Initials(x.Client),BookTitle=x.BookCopy.Book.Title,Author=$"{x.BookCopy.Book.Author.FirstName} {x.BookCopy.Book.Author.LastName}",InventoryNumber=x.BookCopy.InventoryNumber,DueDate=x.DueOn.ToString("yyyy-MM-dd"),Status=x.DueOn<today?"Pavėluota":x.DueOn<=today.AddDays(3)?"Grąžinti netrukus":"Aktyvus"}).ToList());
+ }
+ static string Initials(ApplicationUser user)=>string.Concat(user.FirstName.Take(1),user.LastName.Take(1)).ToUpperInvariant();
  [Authorize] public async Task<IActionResult> Page(string? id)
  {
   if (User.IsInRole(LibraryRoles.Client) && id == "profile")
@@ -45,6 +51,7 @@ public partial class LibraryController(ApplicationDbContext db, UserManager<Appl
     "reservation-notice" => RedirectToAction(nameof(ReservationNotices)),
     "librarian-profiles" => RedirectToAction(nameof(Librarians)),
     "statistics" => RedirectToAction(nameof(Statistics)),
+    "issue-book" => RedirectToAction(nameof(IssueBook)),
     _ => NotFound()
    };
   return Forbid();
