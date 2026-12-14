@@ -1,0 +1,37 @@
+@model AssessConditionViewModel
+@{ ViewData["Title"] = "Būklės patvirtinimas"; }
+
+<a class="back-link" asp-action="AssessCondition" asp-route-id="@Model.CopyId">← Grįžti į įvertinimą</a>
+<div class="page-heading">
+    <div><p class="eyebrow">KNYGŲ KATALOGAS</p><h1>Patvirtinkite būklę</h1><p class="page-subtitle">Peržiūrėkite pakeitimą prieš jį išsaugant.</p></div>
+</div>
+
+<section class="panel issue-panel">
+    <dl class="issue-summary">
+        <div class="wide"><dt>Knyga</dt><dd>@Model.BookTitle</dd></div>
+        <div><dt>Autorius</dt><dd>@Model.Author</dd></div>
+        <div><dt>Inventoriaus numeris</dt><dd>@Model.InventoryNumber</dd></div>
+        <div class="wide">
+            <dt>Būklės pakeitimas</dt>
+            <dd class="condition-change">
+                <span class="@CopyLabels.ConditionClass(Model.CurrentCondition)">@CopyLabels.Condition(Model.CurrentCondition)</span>
+                <span>→</span>
+                <span class="@CopyLabels.ConditionClass(Model.NewCondition!.Value)">@CopyLabels.Condition(Model.NewCondition!.Value)</span>
+            </dd>
+        </div>
+    </dl>
+
+    @if (Model.NewCondition == CopyCondition.Damaged)
+    {
+        <div class="notice-box">Pasirinkus būklę „Sugadinta“, išsaugojus bus pasiūlyta egzempliorių pašalinti iš katalogo.</div>
+    }
+
+    <form asp-action="SaveCondition" method="post" class="issue-form">
+        <input type="hidden" asp-for="CopyId" />
+        <input type="hidden" asp-for="NewCondition" />
+        <div class="issue-actions">
+            <button type="submit" class="btn btn-dark rounded-pill px-4">Patvirtinti ir išsaugoti</button>
+            <a asp-action="AssessCondition" asp-route-id="@Model.CopyId" class="btn btn-outline-secondary rounded-pill px-4">Grįžti ir pakeisti</a>
+        </div>
+    </form>
+</section>

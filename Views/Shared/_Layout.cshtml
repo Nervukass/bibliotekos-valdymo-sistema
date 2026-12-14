@@ -1,0 +1,100 @@
+@{
+    var role = User.IsInRole(LibraryRoles.Administrator) ? LibraryRoles.Administrator : User.IsInRole(LibraryRoles.Librarian) ? LibraryRoles.Librarian : User.IsInRole(LibraryRoles.Client) ? LibraryRoles.Client : null;
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var isOwnProfile = controller == "Account" && (action == "Profile" || action == "ChangePassword");
+    var currentPage = ViewContext.RouteData.Values["id"]?.ToString() ?? Context.Request.Query["id"].ToString();
+    var roleName = LibraryRoles.DisplayName(role);
+    var isGuest = role is null;
+    var unread = 0;
+}
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] | Lentyna</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/genres.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell @(isGuest ? "guest-shell" : "")">
+        @if (!isGuest)
+        {
+            <aside class="sidebar" id="sidebar">
+                <span class="brand"><span class="brand-mark">L</span><span>Lentyna</span></span>
+                <p class="sidebar-label">@roleName.ToUpperInvariant() POSISTEMĖ</p>
+                <nav class="side-nav">
+                    @if (role == LibraryRoles.Client)
+                    {
+                        <a class="@(isOwnProfile ? "active" : "")" asp-controller="Account" asp-action="Profile"><span class="nav-icon">◉</span> Mano profilis</a>
+                        <a class="@(action is "Catalog" or "Book" ? "active" : "")" asp-controller="Library" asp-action="Catalog"><span class="nav-icon">▤</span> Knygų peržiūra</a>
+                        <a class="@(action == "SavedBooks" ? "active" : "")" asp-controller="Library" asp-action="SavedBooks"><span class="nav-icon">★</span> Asmeniniai skaitiniai</a>
+                        <a class="@(action == "Messages" ? "active" : "")" asp-controller="Library" asp-action="Messages"><span class="nav-icon">✉</span> Pranešimai
+                            @if (unread > 0)
+                            {
+                                <span class="unread-count">@unread<span class="visually-hidden"> neperskaitytų pranešimų</span></span>
+                            }
+                        </a>
+                        <a class="@(action == "Fines" ? "active" : "")" asp-controller="Library" asp-action="Fines"><span class="nav-icon">€</span> Baudos</a>
+                        <a class="@(currentPage == "my-reservations" ? "active" : "")" asp-controller="Library" asp-action="Page" asp-route-id="my-reservations"><span class="nav-icon">◇</span> Rezervacijos</a>
+                        <a class="@(currentPage == "recommendations" ? "active" : "")" asp-controller="Library" asp-action="Page" asp-route-id="recommendations"><span class="nav-icon">★</span> Rekomendacijos</a>
+                        <a class="@(action == "LoanHistory" ? "active" : "")" asp-controller="Library" asp-action="LoanHistory"><span class="nav-icon">↺</span> Istorija</a>
+                    }
+                    else if (role == LibraryRoles.Administrator)
+                    {
+                        <a class="@(currentPage == "admin-dashboard" ? "active" : "")" asp-controller="Library" asp-action="Page" asp-route-id="admin-dashboard"><span class="nav-icon">▦</span> Darbo vieta</a>
+                        <a class="@(isOwnProfile ? "active" : "")" asp-controller="Account" asp-action="Profile"><span class="nav-icon">◉</span> Mano profilis</a>
+                        <a class="@(action is "ClientProfiles" or "EditUser" ? "active" : "")" asp-controller="Library" asp-action="ClientProfiles"><span class="nav-icon">◉</span> Klientų profiliai</a>
+                        <a class="@(action == "Reminders" ? "active" : "")" asp-controller="Library" asp-action="Reminders"><span class="nav-icon">✉</span> Grąžinimo priminimai</a>
+                        <a class="@(action == "Librarians" ? "active" : "")" asp-controller="Library" asp-action="Librarians"><span class="nav-icon">◉</span> Bibliotekininkai</a>
+                        <a class="@(action == "Statistics" ? "active" : "")" asp-controller="Library" asp-action="Statistics"><span class="nav-icon">▥</span> Statistika</a>
+                    }
+                    else
+                    {
+                        <a class="@(action == "Dashboard" ? "active" : "")" asp-controller="Library" asp-action="Dashboard"><span class="nav-icon">▦</span> Suvestinė</a>
+                        <a class="@(isOwnProfile ? "active" : "")" asp-controller="Account" asp-action="Profile"><span class="nav-icon">◉</span> Mano profilis</a>
+                        <a class="@(action == "IssueBook" || action == "ConfirmIssue" || action == "CreateIssue" ? "active" : "")" asp-controller="Library" asp-action="IssueBook"><span class="nav-icon">→</span> Išduoti knygą</a>
+                        <a class="@(action is "RenewBook" or "RenewLoan" ? "active" : "")" asp-controller="Library" asp-action="RenewBook"><span class="nav-icon">↺</span> Atnaujinti knygą</a>
+                        <a class="@(action is "Catalog" or "Book" ? "active" : "")" asp-controller="Library" asp-action="Catalog"><span class="nav-icon">▤</span> Katalogas</a>
+                        <a class="@(action is "AddBook" or "ConfirmAddBook" or "ReturnToAddBook" or "CreateBook" ? "active" : "")" asp-controller="Library" asp-action="AddBook"><span class="nav-icon">+</span> Pridėti knygą</a>
+                        <a class="@(action is "RemoveBook" or "ConfirmRemoveBook" or "RemoveBookCopy" ? "active" : "")" asp-controller="Library" asp-action="RemoveBook"><span class="nav-icon">−</span> Pašalinti knygą</a>
+                        <a class="@(action is "BookCondition" or "AssessCondition" or "ConfirmCondition" or "SaveCondition" or "SuggestRemoval" ? "active" : "")" asp-controller="Library" asp-action="BookCondition"><span class="nav-icon">✓</span> Knygų būklė</a>
+                        <a class="@(action == "ReturnBook" ? "active" : "")" asp-controller="Library" asp-action="ReturnBook"><span class="nav-icon">←</span> Grąžinti knygą</a>
+                        <a class="@(action == "Loans" ? "active" : "")" asp-controller="Library" asp-action="Loans"><span class="nav-icon">≡</span> Išdavimai</a>
+                    }
+                </nav>
+                <div class="sidebar-footer">
+                    <div class="profile-dot">@roleName[..1]</div>
+                    <div><strong>@roleName</strong><small>Demonstracinė paskyra</small></div>
+                    <a class="logout-link" asp-controller="Home" asp-action="Logout" title="Atsijungti" aria-label="Atsijungti">⇥</a>
+                </div>
+            </aside>
+        }
+        <div class="page-area">
+            <header class="topbar">
+                @if (!isGuest) { <button class="menu-button d-lg-none" type="button" aria-label="Atidaryti meniu" data-sidebar-toggle>☰</button> }
+                <div class="topbar-title"><span class="topbar-dot"></span><span>@(isGuest ? "Bibliotekos informacinė sistema" : roleName)</span></div>
+                <div class="topbar-actions"><span class="today">BIBLIOTEKOS INFORMACINĖ SISTEMA</span></div>
+            </header>
+            <main class="content">
+                @if (TempData["ActivitySuccess"] is string success)
+                {
+                    <div class="alert alert-success" role="status">@success</div>
+                }
+                @if (TempData["ActivityError"] is string error)
+                {
+                    <div class="alert alert-warning" role="alert">@error</div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+    <div class="toast-container position-fixed bottom-0 end-0 p-3"><div class="toast border-0" id="demoToast" role="status" aria-live="polite"><div class="d-flex"><div class="toast-body"></div><button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Uždaryti"></button></div></div></div>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

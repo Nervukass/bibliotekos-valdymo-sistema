@@ -1,0 +1,32 @@
+@model RemoveConfirmationViewModel
+@{ ViewData["Title"] = "Siūlymas pašalinti knygą"; }
+
+<a class="back-link" asp-action="BookCondition">← Grįžti į knygų būklę</a>
+<div class="page-heading">
+    <div><p class="eyebrow">KNYGŲ KATALOGAS</p><h1>Pašalinti egzempliorių?</h1><p class="page-subtitle">Egzemplioriaus būklė yra sugadinta, todėl siūlome jį pašalinti iš katalogo.</p></div>
+</div>
+
+<section class="panel issue-panel">
+    <dl class="issue-summary">
+        <div class="wide"><dt>Knyga</dt><dd>@Model.BookTitle</dd></div>
+        <div><dt>Autorius</dt><dd>@Model.Author</dd></div>
+        <div><dt>Inventoriaus numeris</dt><dd>@Model.InventoryNumber</dd></div>
+        <div><dt>Būklė</dt><dd><span class="@CopyLabels.ConditionClass(Model.Condition)">@CopyLabels.Condition(Model.Condition)</span></dd></div>
+        <div><dt>Būsena</dt><dd><span class="@CopyLabels.AvailabilityClass(Model.Availability)">@CopyLabels.Availability(Model.Availability)</span></dd></div>
+    </dl>
+
+    @if (Model.HasActiveLoan)
+    {
+        <div class="notice-box">Egzempliorius šiuo metu išduotas, todėl jį pašalinti bus galima tik grąžinus. Būklė jau išsaugota.</div>
+        <div class="issue-actions">
+            <a asp-action="BookCondition" class="btn btn-outline-secondary rounded-pill px-4">Grįžti į knygų būklę</a>
+        </div>
+    }
+    else
+    {
+        <div class="issue-actions">
+            <a asp-action="ConfirmRemoveBook" asp-route-id="@Model.CopyId" class="btn btn-danger rounded-pill px-4">Taip, pašalinti</a>
+            <a asp-action="BookCondition" class="btn btn-outline-secondary rounded-pill px-4">Ne, palikti kataloge</a>
+        </div>
+    }
+</section>

@@ -1,0 +1,35 @@
+@model IEnumerable<BookCopyRowViewModel>
+@{ ViewData["Title"] = "Knygų būklė"; }
+
+<a class="back-link" asp-action="Dashboard">← Grįžti į bibliotekininko darbo vietą</a>
+<div class="page-heading">
+    <div><p class="eyebrow">KNYGŲ KATALOGAS</p><h1>Knygų būklė</h1><p class="page-subtitle">Peržiūrėkite visų egzempliorių būklę ir užregistruokite naują įvertinimą.</p></div>
+</div>
+
+<section class="panel table-panel">
+    <div class="table-tools">
+        <div class="catalog-search compact"><span>⌕</span><input data-table-search type="search" placeholder="Ieškoti pagal pavadinimą, autorių ar inventoriaus numerį..." /></div>
+    </div>
+    <div class="table-responsive">
+        <table class="loans-table">
+            <thead><tr><th>Knyga</th><th>Inventoriaus numeris</th><th>Vieta</th><th>Būklė</th><th>Būsena</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var copy in Model)
+                {
+                    <tr data-searchable>
+                        <td><strong title="@copy.BookTitle">@copy.BookTitle</strong><small title="@copy.Author">@copy.Author</small></td>
+                        <td>@copy.InventoryNumber</td>
+                        <td>@copy.Location</td>
+                        <td><span class="@CopyLabels.ConditionClass(copy.Condition)">@CopyLabels.Condition(copy.Condition)</span></td>
+                        <td><span class="@CopyLabels.AvailabilityClass(copy.Availability)">@CopyLabels.Availability(copy.Availability)</span></td>
+                        <td><a class="btn btn-sm btn-light rounded-pill" asp-action="AssessCondition" asp-route-id="@copy.Id">Įvertinti</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (!Model.Any())
+    {
+        <p class="text-muted p-3 mb-0">Kataloge nėra egzempliorių.</p>
+    }
+</section>
