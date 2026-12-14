@@ -33,3 +33,5 @@
 .notice-box.danger { border-color: #e2b4a8; background: #fbebe7; color: #7a2e1d; }
 .notice-box.info { border-color: #bcd3c9; background: #eef5f1; color: #2f5446; }
 .condition-change { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+.loans-table .table-person { width: 100%; min-width: 0; overflow: hidden; }
+.loans-table .table-person > strong { display: block; flex: 1 1 0; width: 0; max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

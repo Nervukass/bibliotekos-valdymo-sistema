@@ -19,32 +19,29 @@
     }
     else
     {
-        <div class="table-responsive">
-            <table>
-                <thead>
-                    <tr><th>Knyga</th><th>Rezervuota</th><th>Eilės numeris</th><th>Numatoma išdavimo data</th><th>Būsena</th></tr>
-                </thead>
-                <tbody>
-                    @foreach (var reservation in Model)
-                    {
-                        var status = reservation.Status switch
-                        {
-                            ReservationStatus.Waiting => "Laukiama eilėje",
-                            ReservationStatus.Ready => "Paruošta atsiimti",
-                            ReservationStatus.Fulfilled => "Įvykdyta",
-                            ReservationStatus.Cancelled => "Atšaukta",
-                            _ => "Nežinoma"
-                        };
-                        <tr>
-                            <td><a asp-action="Book" asp-route-id="@reservation.BookId">@reservation.BookTitle</a></td>
-                            <td>@reservation.ReservedAt.ToLocalTime().ToString("yyyy-MM-dd")</td>
-                            <td>@reservation.QueueNumber</td>
-                            <td>@(reservation.ExpectedIssueOn?.ToString("yyyy-MM-dd") ?? "—")</td>
-                            <td>@status</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+        var active = Model.Where(r => r.Status == ReservationStatus.Waiting || r.Status == ReservationStatus.Ready).ToList();
+        var cancelled = Model.Where(r => r.Status == ReservationStatus.Cancelled).ToList();
+        var fulfilled = Model.Where(r => r.Status == ReservationStatus.Fulfilled).ToList();
+
+        <h2 class="p-3 mb-0">Aktyvios rezervacijos</h2>
+        @if (active.Count == 0) { <p class="px-3 mb-0">Aktyvių rezervacijų nėra.</p> }
+        else
+        {
+            <div class="table-responsive"><partial name="_ReservationTable" model="active" /></div>
+        }
+
+        <h2 class="p-3 mb-0">Atšauktos rezervacijos</h2>
+        @if (cancelled.Count == 0) { <p class="px-3 mb-0">Atšauktų rezervacijų nėra.</p> }
+        else
+        {
+            <div class="table-responsive"><partial name="_ReservationTable" model="cancelled" /></div>
+        }
+
+        <h2 class="p-3 mb-0">Įvykdytos rezervacijos</h2>
+        @if (fulfilled.Count == 0) { <p class="px-3 mb-0">Įvykdytų rezervacijų nėra.</p> }
+        else
+        {
+            <div class="table-responsive"><partial name="_ReservationTable" model="fulfilled" /></div>
+        }
     }
 </section>

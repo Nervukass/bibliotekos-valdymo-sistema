@@ -43,6 +43,9 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
         b.Entity<Loan>().HasOne(x => x.Librarian).WithMany().HasForeignKey(x => x.LibrarianId).OnDelete(DeleteBehavior.Restrict);
         b.Entity<Loan>().HasIndex(x => x.BookCopyId).IsUnique().HasFilter("\"ReturnedOn\" IS NULL");
         b.Entity<Reservation>().HasOne(x => x.Client).WithMany().HasForeignKey(x => x.ClientId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<Reservation>().HasIndex(x => new { x.ClientId, x.BookId })
+            .IsUnique()
+            .HasFilter("\"Status\" IN (0, 1)");
         b.Entity<BookReviewEntity>().HasOne(x => x.Client).WithMany().HasForeignKey(x => x.ClientId).OnDelete(DeleteBehavior.Cascade);
     }
 }

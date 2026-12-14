@@ -13,13 +13,19 @@
         <div class="detail-meta"><span><small>Leidimo metai</small><strong>@book.Year</strong></span><span><small>ISBN</small><strong>@book.Isbn</strong></span><span><small>Lentyna</small><strong>@book.Shelf</strong></span></div>
         <p class="description">@book.Description</p>
         <div class="detail-actions flex-wrap">
-            @if (!Model.IsRestricted && Model.AvailableCopies > 0)
+            @if (isClient && !Model.IsRestricted && Model.AvailableCopies == 0)
             {
-                <button class="btn btn-dark rounded-pill px-4" data-demo-action="Rezervacija sėkmingai užregistruota.">Rezervuoti knygą</button>
+                <form asp-action="Reserve" asp-route-id="@book.Id" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-dark rounded-pill px-4">Rezervuoti knygą</button>
+                </form>
             }
-            else if (!Model.IsRestricted)
+            else if (isClient && !Model.IsRestricted && Model.AvailableCopies > 0)
             {
-                <button class="btn btn-outline-dark rounded-pill px-4" data-demo-action="Jūsų prašymas įtrauktas į laukiančiųjų eilę.">Pranešti, kai bus</button>
+                <span class="btn btn-outline-secondary rounded-pill px-4 disabled">Knygą galima skolintis</span>
+            }
+            else if (!(User.Identity?.IsAuthenticated == true))
+            {
+                <a class="btn btn-dark rounded-pill px-4" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">Prisijungti ir rezervuoti</a>
             }
             <a class="btn btn-link text-dark" href="#atsiliepimai">Peržiūrėti atsiliepimus</a>
         </div>

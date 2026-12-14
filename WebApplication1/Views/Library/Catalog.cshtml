@@ -8,7 +8,22 @@
 <section class="catalog-toolbar"><div class="catalog-search"><span>⌕</span><input data-catalog-search type="search" placeholder="Ieškoti pagal pavadinimą ar autorių..." /></div><select data-catalog-genre aria-label="Filtruoti pagal žanrą"><option value="">Visi žanrai</option>@foreach (var genre in Model.Select(b => b.Genre).Distinct().OrderBy(g => g)) {<option>@genre</option>}</select><span class="book-count"><b data-book-count>@Model.Count()</b> knygos</span></section>
 <section class="book-grid">
 @foreach (var book in Model) {
-    <article class="book-card" data-book-card data-search="@book.Title @book.Author" data-genre="@book.Genre"><a class="book-cover @book.CoverClass" asp-action="Book" asp-route-id="@book.Id"><span class="cover-rule"></span><small>@book.Author</small><strong>@book.Title</strong><i></i></a><div class="book-info"><span class="genre">@book.Genre</span><h2>@book.Title</h2><p>@book.Author · @book.Year</p><div class="book-card-footer"><span class="availability @(book.AvailableCopies == 0 ? "unavailable" : "")"><i></i>@(book.AvailableCopies == 0 ? "Nėra laisvų" : $"Laisvos {book.AvailableCopies} iš {book.TotalCopies}")</span><a asp-action="Book" asp-route-id="@book.Id" aria-label="Atidaryti @book.Title">→</a></div></div></article>
+    <article class="book-card" data-book-card data-search="@book.Title @book.Author" data-genre="@book.Genre">
+        <a class="book-cover @book.CoverClass" asp-action="Book" asp-route-id="@book.Id"><span class="cover-rule"></span><small>@book.Author</small><strong>@book.Title</strong><i></i></a>
+        <div class="book-info">
+            <span class="genre">@book.Genre</span><h2>@book.Title</h2><p>@book.Author · @book.Year</p>
+            <div class="book-card-footer">
+                <span class="availability @(book.AvailableCopies == 0 ? "unavailable" : "")"><i></i>@(book.AvailableCopies == 0 ? "Nėra laisvų" : $"Laisvos {book.AvailableCopies} iš {book.TotalCopies}")</span>
+                @if (User.IsInRole(LibraryRoles.Client) && book.AvailableCopies == 0)
+                {
+                    <form asp-controller="Library" asp-action="Reserve" asp-route-id="@book.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-dark rounded-pill">Rezervuoti</button>
+                    </form>
+                }
+                <a asp-action="Book" asp-route-id="@book.Id" aria-label="Atidaryti @book.Title">→</a>
+            </div>
+        </div>
+    </article>
 }
 </section>
 <p class="empty-catalog d-none" data-empty-catalog>Nerasta knygų pagal pasirinktus kriterijus.</p>

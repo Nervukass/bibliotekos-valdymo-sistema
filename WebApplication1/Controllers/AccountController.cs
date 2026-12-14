@@ -11,7 +11,7 @@ public class AccountController(UserManager<ApplicationUser> users, SignInManager
  {
   var user=await users.GetUserAsync(User);
   if(user is null)return Challenge();
-  return View(new ProfileViewModel{FirstName=user.FirstName,LastName=user.LastName,Email=user.Email??"",PhoneNumber=user.PhoneNumber,Gender=user.Gender,Address=user.Address});
+  return View(new ProfileViewModel{FirstName=user.FirstName,LastName=user.LastName,Email=user.Email??"",PhoneNumber=user.PhoneNumber,Address=user.Address});
  }
  [Authorize, HttpPost, ValidateAntiForgeryToken]
  public async Task<IActionResult> Profile(ProfileViewModel model)
@@ -23,7 +23,6 @@ public class AccountController(UserManager<ApplicationUser> users, SignInManager
   user.LastName=model.LastName.Trim();
   user.Email=user.UserName=model.Email.Trim();
   user.PhoneNumber=string.IsNullOrWhiteSpace(model.PhoneNumber)?null:model.PhoneNumber.Trim();
-  user.Gender=string.IsNullOrWhiteSpace(model.Gender)?null:model.Gender.Trim();
   user.Address=string.IsNullOrWhiteSpace(model.Address)?null:model.Address.Trim();
   var result=await users.UpdateAsync(user);
   if(!result.Succeeded)

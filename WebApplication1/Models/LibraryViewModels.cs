@@ -75,8 +75,10 @@ public sealed class ClientLoanViewModel
 
 public sealed class ClientReservationViewModel
 {
+    public int Id { get; init; }
     public int BookId { get; init; }
     public required string BookTitle { get; init; }
+    public required string Author { get; init; }
     public DateTimeOffset ReservedAt { get; init; }
     public int QueueNumber { get; init; }
     public DateOnly? ExpectedIssueOn { get; init; }

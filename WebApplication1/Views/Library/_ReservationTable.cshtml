@@ -1,0 +1,36 @@
+@model IReadOnlyList<ClientReservationViewModel>
+<table>
+    <thead>
+        <tr><th>Knyga</th><th>Autorius</th><th>Rezervuota</th><th>Eilės numeris</th><th>Numatoma išdavimo data</th><th>Būsena</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var reservation in Model.OrderByDescending(r => r.ReservedAt))
+    {
+        var status = reservation.Status switch
+        {
+            ReservationStatus.Waiting => "Laukiama eilėje",
+            ReservationStatus.Ready => "Paruošta atsiimti",
+            ReservationStatus.Fulfilled => "Įvykdyta",
+            ReservationStatus.Cancelled => "Atšaukta",
+            _ => "Nežinoma"
+        };
+        <tr>
+            <td><a asp-action="Book" asp-route-id="@reservation.BookId">@reservation.BookTitle</a></td>
+            <td>@reservation.Author</td>
+            <td>@reservation.ReservedAt.ToLocalTime().ToString("yyyy-MM-dd")</td>
+            <td>@reservation.QueueNumber</td>
+            <td>@(reservation.ExpectedIssueOn?.ToString("yyyy-MM-dd") ?? "—")</td>
+            <td>@status</td>
+            <td>
+                @if (reservation.Status == ReservationStatus.Waiting || reservation.Status == ReservationStatus.Ready)
+                {
+                    <form asp-action="CancelReservation" method="post" class="d-inline" onsubmit="return confirm('Ar tikrai norite atšaukti šią rezervaciją?');">
+                        <input type="hidden" name="id" value="@reservation.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">Atšaukti rezervaciją</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

@@ -696,7 +696,9 @@ namespace WebApplication1.Migrations
 
                     b.HasIndex("BookId");
 
-                    b.HasIndex("ClientId");
+                    b.HasIndex("ClientId", "BookId")
+                        .IsUnique()
+                        .HasFilter("\"Status\" IN (0, 1)");
 
                     b.ToTable("Reservations");
                 });

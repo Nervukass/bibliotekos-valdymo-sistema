@@ -17,9 +17,6 @@ public sealed class ProfileViewModel
     [Phone(ErrorMessage = "Įveskite teisingą telefono numerį."), StringLength(30)]
     public string? PhoneNumber { get; set; }
 
-    [StringLength(30)]
-    public string? Gender { get; set; }
-
     [StringLength(200)]
     public string? Address { get; set; }
 }
