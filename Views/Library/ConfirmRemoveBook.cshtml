@@ -1,0 +1,44 @@
+@model RemoveConfirmationViewModel
+@{ ViewData["Title"] = "Knygos šalinimo patvirtinimas"; }
+
+<a class="back-link" asp-action="RemoveBook">← Grįžti į šalinimo sąrašą</a>
+<div class="page-heading">
+    <div><p class="eyebrow">KNYGŲ KATALOGAS</p><h1>Patvirtinkite šalinimą</h1><p class="page-subtitle">Šio veiksmo atšaukti nebus galima.</p></div>
+</div>
+
+<section class="panel issue-panel">
+    <dl class="issue-summary">
+        <div class="wide"><dt>Knyga</dt><dd>@Model.BookTitle</dd></div>
+        <div><dt>Autorius</dt><dd>@Model.Author</dd></div>
+        <div><dt>Inventoriaus numeris</dt><dd>@Model.InventoryNumber</dd></div>
+        <div><dt>Vieta bibliotekoje</dt><dd>@Model.Location</dd></div>
+        <div><dt>Būklė</dt><dd><span class="@CopyLabels.ConditionClass(Model.Condition)">@CopyLabels.Condition(Model.Condition)</span></dd></div>
+    </dl>
+
+    @if (Model.HasActiveLoan)
+    {
+        <div class="notice-box danger" role="alert">Šis egzempliorius šiuo metu išduotas klientui, todėl jo pašalinti negalima. Pašalinti bus galima jį grąžinus.</div>
+        <div class="issue-actions">
+            <a asp-action="RemoveBook" class="btn btn-outline-secondary rounded-pill px-4">Grįžti</a>
+        </div>
+    }
+    else
+    {
+        if (Model.HasLoanHistory)
+        {
+            <div class="notice-box info">Egzempliorius turi išdavimų istoriją, todėl jis bus tik nurašytas (pažymėtas kaip pašalintas), o istorija išliks.</div>
+        }
+        else if (Model.IsLastCopy)
+        {
+            <div class="notice-box">Tai vienintelis šios knygos egzempliorius. Jį pašalinus, iš katalogo bus pašalinta ir pati knyga kartu su jos atsiliepimais ir rezervacijomis.</div>
+        }
+
+        <form asp-action="RemoveBookCopy" method="post" class="issue-form">
+            <input type="hidden" name="copyId" value="@Model.CopyId" />
+            <div class="issue-actions">
+                <button type="submit" class="btn btn-danger rounded-pill px-4">Taip, pašalinti</button>
+                <a asp-action="RemoveBook" class="btn btn-outline-secondary rounded-pill px-4">Ne, palikti</a>
+            </div>
+        </form>
+    }
+</section>

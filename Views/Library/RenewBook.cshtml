@@ -1,0 +1,35 @@
+@model IEnumerable<LoanViewModel>
+@{ ViewData["Title"] = "Atnaujinti knygą"; }
+
+<a class="back-link" asp-action="Dashboard">← Grįžti į bibliotekininko darbo vietą</a>
+<div class="page-heading">
+    <div><p class="eyebrow">KNYGŲ IŠDAVIMAI</p><h1>Atnaujinti knygą</h1><p class="page-subtitle">Pasirinkite aktyvų išdavimą, kurio grąžinimo terminą norite pratęsti.</p></div>
+</div>
+
+<section class="panel table-panel">
+    <div class="table-tools">
+        <div class="catalog-search compact"><span>⌕</span><input data-table-search type="search" placeholder="Ieškoti skaitytojo ar knygos..." /></div>
+    </div>
+    <div class="table-responsive">
+        <table class="loans-table">
+            <thead><tr><th>Skaitytojas</th><th>Knyga</th><th>Inventoriaus numeris</th><th>Grąžinti iki</th><th>Būsena</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var loan in Model)
+                {
+                    <tr data-searchable>
+                        <td><div class="table-person"><div class="avatar">@loan.ReaderInitials</div><strong title="@loan.Reader">@loan.Reader</strong></div></td>
+                        <td><strong title="@loan.BookTitle">@loan.BookTitle</strong><small title="@loan.Author">@loan.Author</small></td>
+                        <td>@loan.InventoryNumber</td>
+                        <td class="@(loan.Status == "Pavėluota" ? "text-danger" : "")">@loan.DueDate</td>
+                        <td><span class="status @loan.Status.ToLower().Replace(" ", "-")">@loan.Status</span></td>
+                        <td><a class="btn btn-sm btn-light rounded-pill" asp-action="RenewLoan" asp-route-id="@loan.Id">Pratęsti</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (!Model.Any())
+    {
+        <p class="text-muted p-3 mb-0">Šiuo metu nėra aktyvių išdavimų.</p>
+    }
+</section>
