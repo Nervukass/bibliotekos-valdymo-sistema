@@ -117,6 +117,9 @@ public partial class LibraryController
         if (model.PublishedOn is { } published && published > today)
             ModelState.AddModelError(nameof(model.PublishedOn), "Leidimo data negali būti ateityje.");
 
+        if (!CopyLabels.Selectable.Contains(model.Condition))
+            ModelState.AddModelError(nameof(model.Condition), "Pasirinkite būklę iš sąrašo.");
+
         var isbn = CleanText(model.Isbn);
         if (isbn is not null && await db.Books.AnyAsync(x => x.Isbn == isbn))
             ModelState.AddModelError(nameof(model.Isbn), "Knyga su tokiu ISBN jau egzistuoja.");
@@ -278,7 +281,9 @@ public partial class LibraryController
         }
 
         FillCondition(model, copy);
-        if (model.NewCondition is not null && model.NewCondition == copy.Condition)
+        if (model.NewCondition is { } chosen && !CopyLabels.Selectable.Contains(chosen))
+            ModelState.AddModelError(nameof(model.NewCondition), "Pasirinkite būklę iš sąrašo.");
+        else if (model.NewCondition is not null && model.NewCondition == copy.Condition)
             ModelState.AddModelError(nameof(model.NewCondition), "Pasirinkta būklė sutampa su dabartine.");
         if (!ModelState.IsValid) return View("AssessCondition", model);
 
@@ -299,7 +304,7 @@ public partial class LibraryController
         copy.Condition = model.NewCondition.Value;
         await db.SaveChangesAsync();
 
-        if (copy.Condition == CopyCondition.Damaged)
+        if (CopyLabels.SuggestsRemoval(copy.Condition))
         {
             TempData["ActivitySuccess"] = $"Egzemplioriaus {copy.InventoryNumber} būklė išsaugota: {CopyLabels.Condition(copy.Condition)}.";
             return RedirectToAction(nameof(SuggestRemoval), new { id = copy.Id });

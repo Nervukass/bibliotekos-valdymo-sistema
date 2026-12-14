@@ -9,9 +9,15 @@ public static class CopyLabels
         CopyCondition.Excellent => "Tobula",
         CopyCondition.Good => "Gera",
         CopyCondition.Worn => "Nusidėvėjusi",
-        CopyCondition.Damaged => "Sugadinta",
+        CopyCondition.Damaged => "Nusidėvėjusi", // "Sugadinta" nerodoma; reikšmė sistemoje lieka
         _ => value.ToString()
     };
+
+    // Būklės, kurias galima pasirinkti naujuose puslapiuose (Damaged lieka sistemoje, bet nerodomas).
+    public static readonly CopyCondition[] Selectable = [CopyCondition.Excellent, CopyCondition.Good, CopyCondition.Worn];
+
+    // Būklė, po kurios siūloma egzempliorių pašalinti.
+    public static bool SuggestsRemoval(CopyCondition value) => value is CopyCondition.Worn or CopyCondition.Damaged;
 
     public static string Availability(CopyAvailability value) => value switch
     {
@@ -23,7 +29,8 @@ public static class CopyLabels
         _ => value.ToString()
     };
 
-    public static string ConditionClass(CopyCondition value) => $"copy-status copy-{value.ToString().ToLowerInvariant()}";
+    public static string ConditionClass(CopyCondition value) =>
+        value == CopyCondition.Damaged ? "copy-status copy-worn" : $"copy-status copy-{value.ToString().ToLowerInvariant()}";
 
     public static string AvailabilityClass(CopyAvailability value) => $"copy-status copy-{value.ToString().ToLowerInvariant()}";
 }
