@@ -1,11 +1,14 @@
-@model IReadOnlyList<LoanOption>
-@{ ViewData["Title"] = "Skolinimosi istorija"; }
+@model IReadOnlyList<ClientLoanViewModel>
+@{
+    ViewData["Title"] = "Mano išdavimai";
+    var today = DateOnly.FromDateTime(DateTime.Now);
+}
 <a class="back-link" asp-action="Page" asp-route-id="profile">← Grįžti į profilį</a>
-<div class="page-heading"><div><h1>Skolinimosi istorija</h1><p class="page-subtitle">Aktyvūs ir užbaigti jūsų išdavimai</p></div></div>
+<div class="page-heading"><div><h1>Mano išdavimai</h1><p class="page-subtitle">Aktyvūs ir užbaigti jūsų knygų išdavimai</p></div></div>
 <section class="panel table-panel">
     @if (Model.Count == 0)
     {
-        <p class="p-3 mb-0">Skolinimosi istorija tuščia.</p>
+        <p class="p-3 mb-0">Šiuo metu knygų neturite ir ankstesnių išdavimų nėra.</p>
     }
     else
     {
@@ -13,12 +16,26 @@
             <table>
                 <thead><tr><th>Knyga</th><th>Išduota</th><th>Grąžinti iki</th><th>Būsena</th></tr></thead>
                 <tbody>
-                    @foreach (var item in Model.OrderByDescending(item => item.Loan.IssuedOn))
+                    @foreach (var loan in Model)
                     {
                         <tr>
-                            <td><a asp-action="Book" asp-route-id="@item.Book.Id">@item.Book.Title</a><small>@item.Loan.InventoryNumber</small></td>
-                            <td>@item.Loan.IssuedOn.ToString("yyyy-MM-dd")</td><td>@item.Loan.DueOn.ToString("yyyy-MM-dd")</td>
-                            <td>@(item.Loan.ReturnedOn is { } returnedOn ? $"Grąžinta {returnedOn:yyyy-MM-dd}" : "Pas skaitytoją")</td>
+                            <td><a asp-action="Book" asp-route-id="@loan.BookId">@loan.BookTitle</a><small>@loan.InventoryNumber</small></td>
+                            <td>@loan.IssuedOn.ToString("yyyy-MM-dd")</td>
+                            <td>@loan.DueOn.ToString("yyyy-MM-dd")</td>
+                            <td>
+                                @if (loan.ReturnedOn is { } returnedOn)
+                                {
+                                    <span>Grąžinta @returnedOn.ToString("yyyy-MM-dd")</span>
+                                }
+                                else if (loan.DueOn < today)
+                                {
+                                    <span class="text-danger">Vėluoja</span>
+                                }
+                                else
+                                {
+                                    <span>Pas jus</span>
+                                }
+                            </td>
                         </tr>
                     }
                 </tbody>

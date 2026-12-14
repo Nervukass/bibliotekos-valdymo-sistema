@@ -7,9 +7,9 @@
 
 <a class="back-link" asp-action="Catalog">← Grįžti į katalogą</a>
 <section class="book-detail">
-    <div class="book-cover large @book.CoverClass"><span class="cover-rule"></span><small>@book.Author</small><strong>@book.Title</strong><i></i></div>
+    <div class="book-cover large @book.CoverClass" data-genre="@book.Genre"><span class="cover-rule"></span><small>@book.Author</small><strong>@book.Title</strong><i></i></div>
     <div class="book-detail-main">
-        <span class="genre">@book.Genre</span><h1>@book.Title</h1><p class="book-author">@book.Author</p>
+        <span class="genre genre-tag" data-genre="@book.Genre">@book.Genre</span><h1>@book.Title</h1><p class="book-author">@book.Author</p>
         <div class="detail-meta"><span><small>Leidimo metai</small><strong>@book.Year</strong></span><span><small>ISBN</small><strong>@book.Isbn</strong></span><span><small>Lentyna</small><strong>@book.Shelf</strong></span></div>
         <p class="description">@book.Description</p>
         <div class="detail-actions flex-wrap">

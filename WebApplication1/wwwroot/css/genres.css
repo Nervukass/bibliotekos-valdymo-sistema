@@ -1,0 +1,81 @@
+.genre-tag {
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #f0ede6;
+    color: #51452f;
+}
+
+.genre-tag[data-genre="Grožinė literatūra"] {
+    background: #f8efd9;
+    color: #70551e;
+}
+
+.genre-tag[data-genre="Romanas"] {
+    background: #e4eefb;
+    color: #294d78;
+}
+
+.genre-tag[data-genre="Siaubo literatūra"] {
+    background: #f8e4e8;
+    color: #8a2f40;
+}
+
+.genre-tag[data-genre="Vaikų literatūra"] {
+    background: #fff0c7;
+    color: #775600;
+}
+
+.genre-tag[data-genre="Nuotykių literatūra"] {
+    background: #e3f2e7;
+    color: #2f6340;
+}
+
+.genre-tag[data-genre="Istorinis romanas"] {
+    background: #eee8f8;
+    color: #5c4884;
+}
+
+.genre-tag[data-genre="Psichologinis romanas"] {
+    background: #e1f1f0;
+    color: #286461;
+}
+
+.genre-tag[data-genre="Fantastika"] {
+    background: #f0e5f7;
+    color: #69437e;
+}
+
+.book-cover[data-genre="Grožinė literatūra"] {
+    background: linear-gradient(135deg, #27423a, #827047);
+}
+
+.book-cover[data-genre="Romanas"] {
+    background: linear-gradient(145deg, #1d4676, #648bb5);
+}
+
+.book-cover[data-genre="Siaubo literatūra"] {
+    background: linear-gradient(145deg, #35131d, #8b2f3d);
+}
+
+.book-cover[data-genre="Vaikų literatūra"] {
+    background: linear-gradient(145deg, #694600, #a8771d);
+}
+
+.book-cover[data-genre="Nuotykių literatūra"] {
+    background: linear-gradient(145deg, #194437, #5e8657);
+}
+
+.book-cover[data-genre="Istorinis romanas"] {
+    background: linear-gradient(145deg, #45302b, #9a654b);
+}
+
+.book-cover[data-genre="Psichologinis romanas"] {
+    background: linear-gradient(145deg, #243c50, #718795);
+}
+
+.book-cover[data-genre="Fantastika"] {
+    background: linear-gradient(145deg, #38234f, #8861a8);
+}

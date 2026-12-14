@@ -1,0 +1,57 @@
+@model WebApplication1.Models.ProfileViewModel
+@{
+    ViewData["Title"] = "Mano profilis";
+}
+
+<section class="portal-hero">
+    <div>
+        <p class="eyebrow">PASKYRA</p>
+        <h1>Mano profilis</h1>
+        <p class="page-subtitle">Atnaujinkite savo asmens ir kontaktinius duomenis.</p>
+    </div>
+</section>
+
+<section class="card mt-4 p-4">
+    <form asp-action="Profile" method="post" class="d-grid gap-3">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <div>
+            <label asp-for="FirstName" class="form-label">Vardas</label>
+            <input asp-for="FirstName" class="form-control" autocomplete="given-name" />
+            <span asp-validation-for="FirstName" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="LastName" class="form-label">Pavardė</label>
+            <input asp-for="LastName" class="form-control" autocomplete="family-name" />
+            <span asp-validation-for="LastName" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Email" class="form-label">El. paštas (prisijungimo vardas)</label>
+            <input asp-for="Email" class="form-control" autocomplete="email" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="PhoneNumber" class="form-label">Telefonas</label>
+            <input asp-for="PhoneNumber" class="form-control" autocomplete="tel" />
+            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Gender" class="form-label">Lytis</label>
+            <input asp-for="Gender" class="form-control" />
+            <span asp-validation-for="Gender" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Address" class="form-label">Adresas</label>
+            <input asp-for="Address" class="form-control" autocomplete="street-address" />
+            <span asp-validation-for="Address" class="text-danger"></span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-dark rounded-pill">Išsaugoti pakeitimus</button>
+            <a asp-action="ChangePassword" class="btn btn-outline-secondary rounded-pill">Keisti slaptažodį</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

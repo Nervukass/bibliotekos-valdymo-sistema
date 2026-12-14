@@ -63,6 +63,36 @@ public sealed class LoanViewModel
     public required string Status { get; init; }
 }
 
+public sealed class ClientLoanViewModel
+{
+    public int BookId { get; init; }
+    public required string BookTitle { get; init; }
+    public required string InventoryNumber { get; init; }
+    public DateOnly IssuedOn { get; init; }
+    public DateOnly DueOn { get; init; }
+    public DateOnly? ReturnedOn { get; init; }
+}
+
+public sealed class ClientReservationViewModel
+{
+    public int BookId { get; init; }
+    public required string BookTitle { get; init; }
+    public DateTimeOffset ReservedAt { get; init; }
+    public int QueueNumber { get; init; }
+    public DateOnly? ExpectedIssueOn { get; init; }
+    public ReservationStatus Status { get; init; }
+}
+
+public sealed class ClientFineViewModel
+{
+    public int Id { get; init; }
+    public decimal Amount { get; init; }
+    public required string Reason { get; init; }
+    public DateOnly AssignedOn { get; init; }
+    public DateOnly DueOn { get; init; }
+    public FineStatus Status { get; init; }
+}
+
 public sealed record IssueClientOption(string Id, string Name, string Email);
 
 public sealed record IssueBookCopyOption(int Id, string Title, string Author, string InventoryNumber);

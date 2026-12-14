@@ -1,0 +1,50 @@
+@model IReadOnlyList<ClientReservationViewModel>
+@{
+    ViewData["Title"] = "Mano rezervacijos";
+}
+
+<a class="back-link" asp-action="Catalog">← Grįžti į knygų katalogą</a>
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">KNYGŲ REZERVACIJOS</p>
+        <h1>Mano rezervacijos</h1>
+        <p class="page-subtitle">Čia pateikiamos jūsų rezervuotos knygos ir jų būsena.</p>
+    </div>
+</div>
+
+<section class="panel table-panel">
+    @if (Model.Count == 0)
+    {
+        <p class="p-3 mb-0">Rezervacijų dar neturite. Kataloge pasirinkite knygą ir ją rezervuokite.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr><th>Knyga</th><th>Rezervuota</th><th>Eilės numeris</th><th>Numatoma išdavimo data</th><th>Būsena</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var reservation in Model)
+                    {
+                        var status = reservation.Status switch
+                        {
+                            ReservationStatus.Waiting => "Laukiama eilėje",
+                            ReservationStatus.Ready => "Paruošta atsiimti",
+                            ReservationStatus.Fulfilled => "Įvykdyta",
+                            ReservationStatus.Cancelled => "Atšaukta",
+                            _ => "Nežinoma"
+                        };
+                        <tr>
+                            <td><a asp-action="Book" asp-route-id="@reservation.BookId">@reservation.BookTitle</a></td>
+                            <td>@reservation.ReservedAt.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                            <td>@reservation.QueueNumber</td>
+                            <td>@(reservation.ExpectedIssueOn?.ToString("yyyy-MM-dd") ?? "—")</td>
+                            <td>@status</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
