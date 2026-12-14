@@ -49,6 +49,7 @@
                         <a class="@(isOwnProfile ? "active" : "")" asp-controller="Account" asp-action="Profile"><span class="nav-icon">◉</span> Mano profilis</a>
                         <a class="@(action is "ClientProfiles" or "EditUser" ? "active" : "")" asp-controller="Library" asp-action="ClientProfiles"><span class="nav-icon">◉</span> Klientų profiliai</a>
                         <a class="@(action == "Reminders" ? "active" : "")" asp-controller="Library" asp-action="Reminders"><span class="nav-icon">✉</span> Grąžinimo priminimai</a>
+                        <a class="@(action == "ReservationNotices" ? "active" : "")" asp-controller="Library" asp-action="ReservationNotices"><span class="nav-icon">✉</span> Rezervacijų pranešimai</a>
                         <a class="@(action == "Librarians" ? "active" : "")" asp-controller="Library" asp-action="Librarians"><span class="nav-icon">◉</span> Bibliotekininkai</a>
                         <a class="@(action == "Statistics" ? "active" : "")" asp-controller="Library" asp-action="Statistics"><span class="nav-icon">▥</span> Statistika</a>
                     }
