@@ -103,7 +103,7 @@
             <div>
                 <label asp-for="Condition" class="form-label">Egzempliorių būklė</label>
                 <select asp-for="Condition" class="form-select">
-                    @foreach (var condition in Enum.GetValues<CopyCondition>())
+                    @foreach (var condition in CopyLabels.Selectable)
                     {
                         <option value="@condition">@CopyLabels.Condition(condition)</option>
                     }

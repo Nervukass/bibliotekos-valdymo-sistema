@@ -40,7 +40,7 @@
     <aside class="stock-card">
         <p>EGZEMPLIORIAI</p>
         <strong>@Model.AvailableCopies <span>/ @book.TotalCopies</span></strong>
-        <div class="stock-bar"><i style="width: @(Model.AvailableCopies * 100 / book.TotalCopies)%"></i></div>
+        <div class="stock-bar"><i style="width: @(book.TotalCopies > 0 ? Model.AvailableCopies * 100 / book.TotalCopies : 0)%"></i></div>
         <small>@(Model.AvailableCopies > 0 ? "Galima išduoti šiandien" : "Visi egzemplioriai išduoti")</small>
     </aside>
 </section>

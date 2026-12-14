@@ -21,9 +21,9 @@
         </div>
     </dl>
 
-    @if (Model.NewCondition == CopyCondition.Damaged)
+    @if (CopyLabels.SuggestsRemoval(Model.NewCondition!.Value))
     {
-        <div class="notice-box">Pasirinkus būklę „Sugadinta“, išsaugojus bus pasiūlyta egzempliorių pašalinti iš katalogo.</div>
+        <div class="notice-box">Pasirinkus būklę „Nusidėvėjusi“, išsaugojus bus pasiūlyta egzempliorių pašalinti iš katalogo.</div>
     }
 
     <form asp-action="SaveCondition" method="post" class="issue-form">
