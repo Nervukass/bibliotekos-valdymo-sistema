@@ -1,0 +1,63 @@
+@model BookRecommendationsViewModel
+@{
+    ViewData["Title"] = "Knygų rekomendacijos";
+}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">ASMENINĖS REKOMENDACIJA</p>
+        <h1>Knygų rekomendacijos</h1>
+        <p class="page-subtitle">Siūlome knygas pagal jūsų skaitytas knygas, autorius ir žanrus.</p>
+    </div>
+</div>
+
+@if (!Model.HasReadingHistory)
+{
+    <section class="panel p-4">
+        <h2 class="h5">Šiuo metu neturite skaitytų knygų</h2>
+        <p>Šiuo metu neturite skaitytų knygų, pagal kurias galėtume parinkti rekomendacijas. Paskaitykite pirmąją knygą ir sugrįžkite!</p>
+        <a class="btn btn-dark rounded-pill" asp-action="Catalog">Pereiti į knygų katalogą</a>
+    </section>
+}
+else if (Model.Recommendations.Count == 0)
+{
+    <section class="panel p-4">
+        <h2 class="h5">Nėra tinkamų rekomendacijų</h2>
+        <p class="mb-3">Pagal jūsų skaitymo istoriją šiuo metu nepavyko rasti naujų knygų.</p>
+        <a class="btn btn-dark rounded-pill" asp-action="Catalog">Atidaryti katalogą</a>
+    </section>
+}
+else
+{
+    <section class="book-grid">
+        @foreach (var book in Model.Recommendations)
+        {
+            <article class="book-card">
+                <a class="book-cover @book.CoverClass" asp-action="Book" asp-route-id="@book.BookId">
+                    <span class="cover-rule"></span>
+                    <small>@book.Author</small>
+                    <strong>@book.Title</strong>
+                    <i></i>
+                </a>
+                <div class="book-info">
+                    <span class="genre genre-tag">@book.Genre</span>
+                    <h2>@book.Title</h2>
+                    <p>@book.Author</p>
+                    @if (!string.IsNullOrWhiteSpace(book.Publisher))
+                    {
+                        <p>Leidyklė: @book.Publisher</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(book.Description))
+                    {
+                        <p class="mt-2">@book.Description</p>
+                    }
+                    <p class="mt-2"><strong>@book.Reason</strong></p>
+                    <div class="book-card-footer">
+                        <span></span>
+                        <a asp-action="Book" asp-route-id="@book.BookId" aria-label="Atidaryti @book.Title">→</a>
+                    </div>
+                </div>
+            </article>
+        }
+    </section>
+}

@@ -40,8 +40,8 @@
                         </a>
                         <a class="@(action == "Fines" ? "active" : "")" asp-controller="Library" asp-action="Fines"><span class="nav-icon">€</span> Baudos</a>
                         <a class="@(currentPage == "my-reservations" ? "active" : "")" asp-controller="Library" asp-action="Page" asp-route-id="my-reservations"><span class="nav-icon">◇</span> Rezervacijos</a>
-                        <a class="@(currentPage == "recommendations" ? "active" : "")" asp-controller="Library" asp-action="Page" asp-route-id="recommendations"><span class="nav-icon">★</span> Rekomendacijos</a>
-                        <a class="@(action == "LoanHistory" ? "active" : "")" asp-controller="Library" asp-action="LoanHistory"><span class="nav-icon">↺</span> Išdavimų istorija</a>
+                        <a class="@(action == "Recommendations" ? "active" : "")" asp-controller="Library" asp-action="Recommendations"><span class="nav-icon">★</span> Knygų rekomendacijos</a>
+                        <a class="@(action == "LoanHistory" ? "active" : "")" asp-controller="Library" asp-action="LoanHistory"><span class="nav-icon">↺</span> Skolinimosi istorijos peržiūra</a>
                     }
                     else if (role == LibraryRoles.Administrator)
                     {

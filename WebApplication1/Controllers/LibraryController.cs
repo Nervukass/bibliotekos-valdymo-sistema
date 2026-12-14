@@ -47,6 +47,8 @@ public partial class LibraryController(ApplicationDbContext db, UserManager<Appl
  }
  [Authorize] public async Task<IActionResult> Page(string? id)
  {
+  if (User.IsInRole(LibraryRoles.Client) && id == "recommendations")
+   return RedirectToAction(nameof(Recommendations));
   if (User.IsInRole(LibraryRoles.Client) && id == "my-reservations")
   {
    var reservations = await db.Reservations
