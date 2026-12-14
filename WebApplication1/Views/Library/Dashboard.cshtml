@@ -7,7 +7,7 @@
 
 <div class="page-heading">
     <div><p class="eyebrow">BIBLIOTEKININKO POSISTEMĖ</p><h1>Bibliotekininko darbo vieta</h1><p class="page-subtitle">Visi plane numatyti veiksmai pasiekiami iš šio lango.</p></div>
-    <a class="btn btn-dark rounded-pill px-4" asp-action="Page" asp-route-id="add-book">+ Pridėti knygą</a>
+    <a class="btn btn-dark rounded-pill px-4" asp-action="AddBook">+ Pridėti knygą</a>
 </div>
 
 <section class="stats-grid" aria-label="Bibliotekos suvestinė">
@@ -33,9 +33,9 @@
 <section class="quick-section"><div><p class="eyebrow">GREITI VEIKSMAI</p><h2>Bibliotekininko funkcijos</h2></div><div class="quick-actions">
     <a asp-action="IssueBook" class="quick-action"><span>→</span><div><strong>Išduoti knygą</strong><small>Užregistruoti naują išdavimą</small></div><b>→</b></a>
     <a asp-action="ReturnBook" class="quick-action"><span>←</span><div><strong>Grąžinti knygą</strong><small>Užregistruoti grąžintą egzempliorių</small></div><b>→</b></a>
-    <a asp-action="Page" asp-route-id="renew-book" class="quick-action"><span>↺</span><div><strong>Atnaujinti knygą</strong><small>Pratęsti skolinimosi terminą</small></div><b>→</b></a>
-    <a asp-action="Page" asp-route-id="book-condition" class="quick-action"><span>✓</span><div><strong>Peržiūrėti būklę</strong><small>Įvertinti knygos fizinę būklę</small></div><b>→</b></a>
-    <a asp-action="Page" asp-route-id="remove-book" class="quick-action"><span>−</span><div><strong>Pašalinti knygą</strong><small>Nurašyti katalogo egzempliorių</small></div><b>→</b></a>
+    <a asp-action="RenewBook" class="quick-action"><span>↺</span><div><strong>Atnaujinti knygą</strong><small>Pratęsti skolinimosi terminą</small></div><b>→</b></a>
+    <a asp-action="BookCondition" class="quick-action"><span>✓</span><div><strong>Peržiūrėti būklę</strong><small>Įvertinti knygos fizinę būklę</small></div><b>→</b></a>
+    <a asp-action="RemoveBook" class="quick-action"><span>−</span><div><strong>Pašalinti knygą</strong><small>Nurašyti katalogo egzempliorių</small></div><b>→</b></a>
     <a asp-action="Catalog" class="quick-action"><span>▤</span><div><strong>Knygų katalogas</strong><small>Peržiūrėti ir valdyti knygas</small></div><b>→</b></a>
     <a asp-action="Readers" class="quick-action"><span>◉</span><div><strong>Skaitytojai</strong><small>Rasti kliento informaciją</small></div><b>→</b></a>
 </div></section>

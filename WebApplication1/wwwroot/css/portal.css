@@ -18,3 +18,18 @@
 .bookmark-button:hover, .bookmark-button:focus-visible { background: #c6e7d8; color: #103f30; border-color: #307557; }
 .bookmark-icon { width: .8rem; height: 1.05rem; background: currentColor; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 73%, 0 100%); }
 .unread-count { margin-left: auto; padding: .05rem .5rem; border-radius: 1rem; background: #f3d9a8; color: #382907; font-size: .8rem; }
+
+/* ===== Knygų valdymas: pridėjimas, šalinimas, būklė, termino pratęsimas ===== */
+.form-wide { grid-column: 1 / -1; }
+.issue-summary .wide { grid-column: 1 / -1; }
+.copy-status { display: inline-block; padding: .15rem .6rem; border-radius: 99px; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.copy-excellent, .copy-available { background: #e4f1ed; color: #2d6b58; }
+.copy-good { background: #e8f0eb; color: #476257; }
+.copy-worn, .copy-reserved { background: #f8f0db; color: #8a5f12; }
+.copy-damaged, .copy-lost { background: #fbe5e0; color: #9a3a26; }
+.copy-loaned { background: #ede9f7; color: #5a478f; }
+.copy-removed { background: #ececec; color: #666; }
+.notice-box { margin: 0 0 1.25rem; padding: 1rem 1.15rem; border: 1px solid #e3c98f; border-radius: 10px; background: #fbf4e1; color: #5e4510; font-size: .9rem; }
+.notice-box.danger { border-color: #e2b4a8; background: #fbebe7; color: #7a2e1d; }
+.notice-box.info { border-color: #bcd3c9; background: #eef5f1; color: #2f5446; }
+.condition-change { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }

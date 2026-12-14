@@ -40,8 +40,8 @@
                         </a>
                         <a class="@(action == "Fines" ? "active" : "")" asp-controller="Library" asp-action="Fines"><span class="nav-icon">€</span> Baudos</a>
                         <a class="@(currentPage == "my-reservations" ? "active" : "")" asp-controller="Library" asp-action="Page" asp-route-id="my-reservations"><span class="nav-icon">◇</span> Rezervacijos</a>
-                        <a class="@(action == "Recommendations" ? "active" : "")" asp-controller="Library" asp-action="Recommendations"><span class="nav-icon">★</span> Knygų rekomendacijos</a>
-                        <a class="@(action == "LoanHistory" ? "active" : "")" asp-controller="Library" asp-action="LoanHistory"><span class="nav-icon">↺</span> Skolinimosi istorijos peržiūra</a>
+                        <a class="@(currentPage == "recommendations" ? "active" : "")" asp-controller="Library" asp-action="Page" asp-route-id="recommendations"><span class="nav-icon">★</span> Rekomendacijos</a>
+                        <a class="@(action == "LoanHistory" ? "active" : "")" asp-controller="Library" asp-action="LoanHistory"><span class="nav-icon">↺</span> Istorija</a>
                     }
                     else if (role == LibraryRoles.Administrator)
                     {
@@ -57,18 +57,18 @@
                         <a class="@(action == "Dashboard" ? "active" : "")" asp-controller="Library" asp-action="Dashboard"><span class="nav-icon">▦</span> Suvestinė</a>
                         <a class="@(isOwnProfile ? "active" : "")" asp-controller="Account" asp-action="Profile"><span class="nav-icon">◉</span> Mano profilis</a>
                         <a class="@(action == "IssueBook" || action == "ConfirmIssue" || action == "CreateIssue" ? "active" : "")" asp-controller="Library" asp-action="IssueBook"><span class="nav-icon">→</span> Išduoti knygą</a>
-                        <a class="@(currentPage == "renew-book" ? "active" : "")" asp-controller="Library" asp-action="Page" asp-route-id="renew-book"><span class="nav-icon">↺</span> Atnaujinti knygą</a>
+                        <a class="@(action is "RenewBook" or "RenewLoan" ? "active" : "")" asp-controller="Library" asp-action="RenewBook"><span class="nav-icon">↺</span> Atnaujinti knygą</a>
                         <a class="@(action is "Catalog" or "Book" ? "active" : "")" asp-controller="Library" asp-action="Catalog"><span class="nav-icon">▤</span> Katalogas</a>
-                        <a class="@(currentPage == "add-book" ? "active" : "")" asp-controller="Library" asp-action="Page" asp-route-id="add-book"><span class="nav-icon">+</span> Pridėti knygą</a>
-                        <a class="@(currentPage == "remove-book" ? "active" : "")" asp-controller="Library" asp-action="Page" asp-route-id="remove-book"><span class="nav-icon">−</span> Pašalinti knygą</a>
-                        <a class="@(currentPage is "book-condition" or "assess-condition" ? "active" : "")" asp-controller="Library" asp-action="Page" asp-route-id="book-condition"><span class="nav-icon">✓</span> Knygų būklė</a>
+                        <a class="@(action is "AddBook" or "ConfirmAddBook" or "ReturnToAddBook" or "CreateBook" ? "active" : "")" asp-controller="Library" asp-action="AddBook"><span class="nav-icon">+</span> Pridėti knygą</a>
+                        <a class="@(action is "RemoveBook" or "ConfirmRemoveBook" or "RemoveBookCopy" ? "active" : "")" asp-controller="Library" asp-action="RemoveBook"><span class="nav-icon">−</span> Pašalinti knygą</a>
+                        <a class="@(action is "BookCondition" or "AssessCondition" or "ConfirmCondition" or "SaveCondition" or "SuggestRemoval" ? "active" : "")" asp-controller="Library" asp-action="BookCondition"><span class="nav-icon">✓</span> Knygų būklė</a>
                         <a class="@(action == "ReturnBook" ? "active" : "")" asp-controller="Library" asp-action="ReturnBook"><span class="nav-icon">←</span> Grąžinti knygą</a>
                         <a class="@(action == "Loans" ? "active" : "")" asp-controller="Library" asp-action="Loans"><span class="nav-icon">≡</span> Išdavimai</a>
                     }
                 </nav>
                 <div class="sidebar-footer">
                     <div class="profile-dot">@roleName[..1]</div>
-                    <div><strong>@roleName</strong></div>
+                    <div><strong>@roleName</strong><small>Demonstracinė paskyra</small></div>
                     <a class="logout-link" asp-controller="Home" asp-action="Logout" title="Atsijungti" aria-label="Atsijungti">⇥</a>
                 </div>
             </aside>
