@@ -152,7 +152,7 @@ public partial class LibraryController
 
         if (client is null || !ModelState.IsValid || !validAmount || euros is < 0.01m or > 1000m
             || euros != decimal.Round(euros, 2) || string.IsNullOrEmpty(text) || text.Length > 300 || dueOn < Today)
-            return Done(false, "Pasirinkite klientą, nurodykite sumą nuo 0,01 iki 1000 EUR, priežastį ir galiojantį terminą.", nameof(AssignFine));
+            return Done(false, "Pasirinkite klientą, nurodykite sumą nuo 0,01 iki 1000 EUR, priežastį ir galiojantį terminą.", nameof(AssignFine), new { clientId });
 
         db.Fines.Add(new Fine
         {
@@ -165,7 +165,7 @@ public partial class LibraryController
         await db.SaveChangesAsync();
 
         var email = await TrySendEmail(client, notification);
-        return Done(true, $"Bauda priskirta klientui. {email}", nameof(AssignFine));
+        return Done(true, $"Bauda priskirta klientui. {email}", nameof(AssignFine), new { clientId });
     }
 
     // ---------- Grąžinimo priminimai ----------
